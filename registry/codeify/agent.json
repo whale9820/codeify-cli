@@ -1,0 +1,17 @@
+{
+  "id": "codeify",
+  "name": "Codeify",
+  "version": "0.83.63",
+  "description": "Codeify's coding agent: edits files, runs commands, and delegates to any model on codeify.cc",
+  "repository": "https://github.com/whale9820/codeify-cli",
+  "website": "https://codeify.cc",
+  "authors": ["Codeify"],
+  "license": "MIT",
+  "license_url": "https://github.com/whale9820/codeify-cli/blob/main/LICENSE",
+  "distribution": {
+    "npx": {
+      "package": "codeify-coding-agent@0.83.63",
+      "args": ["--acp"]
+    }
+  }
+}

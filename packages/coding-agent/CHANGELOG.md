@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add `codeify --acp`, which runs Codeify as an Agent Client Protocol agent over stdio so JetBrains AI Assistant, Zed, and other ACP clients can install and use it. It streams replies, reasoning, and tool calls with file diffs, exposes model, reasoning, and permission mode (Ask or Bypass) selectors, lists and reloads saved sessions, and supports browser OAuth or terminal sign-in.
+- Add `codeify --login`, which signs in with Codeify OAuth or an API key and exits.
 - Add an opt-in Forced background shells setting that immediately backgrounds commands with a timeout of at least 30 seconds and moves other commands after 10 seconds.
 
 - Add persistent remote SSH shells with saved profiles managed by the agent through `ssh_manage`. The `ssh` tool reuses one live connection and POSIX shell per profile, preserves working directories and environment changes between calls, and renders `SSH(command) (profile)` with a muted profile label.

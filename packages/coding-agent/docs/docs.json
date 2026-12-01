@@ -87,6 +87,10 @@
           "path": "rpc.md"
         },
         {
+          "title": "JetBrains and ACP",
+          "path": "acp.md"
+        },
+        {
           "title": "JSON Event Stream Mode",
           "path": "json.md"
         }

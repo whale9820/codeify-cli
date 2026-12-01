@@ -13,26 +13,17 @@ export function hasCodeifyCredential(): boolean {
 		: credential?.type === "oauth" && Boolean(credential.access?.trim());
 }
 
-export async function ensureCodeifyAuth(settingsManager: SettingsManager): Promise<boolean> {
-	if (hasCodeifyCredential()) return true;
-	const choice = await showStartupSelector(settingsManager, "Sign in to Codeify", [
-		{ label: "Continue with Codeify OAuth", value: "oauth" as const },
-		{ label: "Enter Codeify API key", value: "api_key" as const },
-	]);
-	if (!choice) return false;
-	const storage = AuthStorage.create(getAuthPath());
-	if (choice === "api_key") {
-		const key = (
-			await showStartupInput(settingsManager, "Enter Codeify API key", "codeify_...", { secret: true })
-		)?.trim();
-		if (!key) return false;
-		await storage.modify(CODEIFY_PROVIDER_ID, async () => ({ type: "api_key", key }));
-		return true;
-	}
+export async function saveCodeifyApiKey(key: string): Promise<void> {
+	await AuthStorage.create(getAuthPath()).modify(CODEIFY_PROVIDER_ID, async () => ({ type: "api_key", key }));
+}
+
+export async function runCodeifyOAuthLogin(
+	options: { signal?: AbortSignal; onUrl?: (url: string) => void } = {},
+): Promise<void> {
 	const credential = await loginWithCodeifyOAuth({
-		signal: undefined,
+		signal: options.signal,
 		onAuth: ({ url }) => {
-			console.log(`Opening Codeify OAuth in your browser: ${url}`);
+			options.onUrl?.(url);
 			openBrowser(url);
 		},
 		onDeviceCode: () => {},
@@ -44,6 +35,28 @@ export async function ensureCodeifyAuth(settingsManager: SettingsManager): Promi
 		},
 		onSelect: async () => undefined,
 	});
-	await storage.modify(CODEIFY_PROVIDER_ID, async () => ({ type: "oauth", ...credential }));
+	await AuthStorage.create(getAuthPath()).modify(CODEIFY_PROVIDER_ID, async () => ({ type: "oauth", ...credential }));
+}
+
+export async function promptCodeifyLogin(settingsManager: SettingsManager): Promise<boolean> {
+	const choice = await showStartupSelector(settingsManager, "Sign in to Codeify", [
+		{ label: "Continue with Codeify OAuth", value: "oauth" as const },
+		{ label: "Enter Codeify API key", value: "api_key" as const },
+	]);
+	if (!choice) return false;
+	if (choice === "api_key") {
+		const key = (
+			await showStartupInput(settingsManager, "Enter Codeify API key", "codeify_...", { secret: true })
+		)?.trim();
+		if (!key) return false;
+		await saveCodeifyApiKey(key);
+		return true;
+	}
+	await runCodeifyOAuthLogin({ onUrl: (url) => console.log(`Opening Codeify OAuth in your browser: ${url}`) });
 	return true;
+}
+
+export async function ensureCodeifyAuth(settingsManager: SettingsManager): Promise<boolean> {
+	if (hasCodeifyCredential()) return true;
+	return promptCodeifyLogin(settingsManager);
 }

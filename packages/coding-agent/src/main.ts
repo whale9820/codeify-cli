@@ -13,6 +13,7 @@ import { ensureCodeifyAuth } from "./cli/codeify-auth.ts";
 import { processFileArguments } from "./cli/file-processor.ts";
 import { buildInitialMessage } from "./cli/initial-message.ts";
 import { listModels } from "./cli/list-models.ts";
+import { isLoginCommand, runLoginCommand } from "./cli/login-command.ts";
 import { createProjectTrustContext } from "./cli/project-trust.ts";
 import { selectSession } from "./cli/session-picker.ts";
 import { shouldRunFirstTimeSetup, showFirstTimeSetup, showStartupSelector } from "./cli/startup-ui.ts";
@@ -44,7 +45,7 @@ import { SettingsManager } from "./core/settings-manager.ts";
 import { printTimings, resetTimings, time } from "./core/timings.ts";
 import { hasTrustRequiringProjectResources, ProjectTrustStore } from "./core/trust-manager.ts";
 import { runMigrations } from "./migrations.ts";
-import { InteractiveMode, runPrintMode, runRpcMode } from "./modes/index.ts";
+import { InteractiveMode, isAcpCommand, runAcpMode, runPrintMode, runRpcMode } from "./modes/index.ts";
 import { initTheme, stopThemeWatcher } from "./modes/interactive/theme/theme.ts";
 import { isLocalPath, normalizePath, resolvePath } from "./utils/paths.ts";
 
@@ -473,6 +474,13 @@ export async function main(args: string[]) {
 			console.error(chalk.red(`Codeify CLI update failed: ${message}`));
 			process.exitCode = 1;
 		}
+		return;
+	}
+	if (isLoginCommand(args)) {
+		process.exit(await runLoginCommand());
+	}
+	if (isAcpCommand(args)) {
+		await runAcpMode();
 		return;
 	}
 	const offlineMode = args.includes("--offline") || isTruthyEnvFlag(process.env.CODEIFY_OFFLINE);

@@ -205,9 +205,13 @@ export function printHelp(): void {
 ${chalk.bold("Usage:")}
   ${APP_NAME} [options] [@files...] [messages...]
   ${APP_NAME} update
+  ${APP_NAME} --login
+  ${APP_NAME} --acp
 
 ${chalk.bold("Commands:")}
   update                         Download and run the official Codeify CLI installer
+  --login                        Sign in with Codeify OAuth or an API key, then exit
+  --acp                          Run as an Agent Client Protocol agent over stdio (JetBrains, Zed)
 
 ${chalk.bold("Options:")}
   --provider <name>              Provider name; only "codeify" is supported
