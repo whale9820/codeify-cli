@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +22,8 @@ const cachedModel: Model<"openai-completions"> = {
 	contextWindow: 200_000,
 	maxTokens: 32_000,
 };
+
+const credentialFingerprint = createHash("sha256").update("test-key").digest("hex");
 
 const resourceLoaderOptions = {
 	noSkills: true,
@@ -47,7 +50,7 @@ afterEach(() => {
 async function createRuntime(cached = true): Promise<ModelRuntime> {
 	const modelsStore = new InMemoryModelsStore();
 	if (cached) {
-		await modelsStore.write("codeify", { models: [cachedModel], checkedAt: 0 });
+		await modelsStore.write("codeify", { models: [cachedModel], checkedAt: 0, credentialFingerprint });
 	}
 	return ModelRuntime.create({
 		credentials: AuthStorage.inMemory({ codeify: { type: "api_key", key: "test-key" } }),

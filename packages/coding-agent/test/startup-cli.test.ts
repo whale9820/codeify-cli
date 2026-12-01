@@ -1,4 +1,5 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
@@ -37,6 +38,7 @@ beforeEach(async () => {
 		JSON.stringify({
 			codeify: {
 				checkedAt: 0,
+				credentialFingerprint: createHash("sha256").update("test-key").digest("hex"),
 				models: [
 					{
 						id: "cached-model",

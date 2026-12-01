@@ -24,6 +24,7 @@ export CODEIFY_NO_LOCAL_LLM=1
 
 # Unset API keys (see packages/ai/src/stream.ts getEnvApiKey)
 unset ANTHROPIC_API_KEY
+unset CODEIFY_API_KEY
 unset ANTHROPIC_OAUTH_TOKEN
 unset ANT_LING_API_KEY
 unset NVIDIA_API_KEY

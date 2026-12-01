@@ -1,12 +1,17 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAgentSessionServices } from "../src/core/agent-session-services.ts";
 import { CODEIFY_BASE_URL } from "../src/core/codeify-provider.ts";
 
 describe("Codeify-only CLI runtime", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
 	it("ignores custom providers while retaining the Codeify model cache", async () => {
+		vi.stubEnv("CODEIFY_API_KEY", undefined);
 		const agentDir = mkdtempSync(join(tmpdir(), "codeify-only-runtime-"));
 		try {
 			writeFileSync(
