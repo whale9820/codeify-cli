@@ -8,11 +8,15 @@
  * (`sync-versions.js`) both emit via `JSON.stringify`, so this is a pure whitespace
  * transform: key order and content are unchanged, and the script verifies that before
  * writing. Safe to run repeatedly.
+ *
+ * `--check` exits with status 1 when the file is not tab-indented, without writing.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 
-const path = process.argv[2] ?? "package-lock.json";
+const args = process.argv.slice(2);
+const check = args.includes("--check");
+const path = args.find((arg) => !arg.startsWith("--")) ?? "package-lock.json";
 const original = readFileSync(path, "utf8");
 const parsed = JSON.parse(original);
 const output = `${JSON.stringify(parsed, null, "\t")}\n`;
@@ -26,6 +30,9 @@ if (JSON.stringify(JSON.parse(output), null, 2) !== JSON.stringify(parsed, null,
 
 if (output === original) {
 	console.log(`${path} is already tab-indented.`);
+} else if (check) {
+	console.error(`${path} is not tab-indented. Run \`npm run lockfile:refresh\` and commit the result.`);
+	process.exit(1);
 } else {
 	writeFileSync(path, output);
 	console.log(`Rewrote ${path} with tab indentation (content unchanged).`);

@@ -128,7 +128,7 @@ function bumpOrSetVersion(target) {
 	// sync-versions updates inter-package ranges. Remove those stale lock entries,
 	// refresh the lockfile, then hydrate from the final dependency graph.
 	removeStaleWorkspaceLockEntries();
-	run("npm install --package-lock-only --ignore-scripts");
+	run("npm run lockfile:refresh");
 	run("npm ci --ignore-scripts");
 	return getVersion();
 }
