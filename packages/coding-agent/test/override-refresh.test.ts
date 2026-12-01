@@ -130,18 +130,18 @@ describe("override backend model refresh", () => {
 	it("fills missing limits for newly listed models from the backend catalog", async () => {
 		const { refresh, context } = setup();
 		listed = [
-			{ id: "gpt-6.2-astra", max_output_tokens: 64_000 },
+			{ id: "gpt-6.3-astra", max_output_tokens: 64_000 },
 			{ id: "gpt-6-astra", context: 720_000, max_tokens: 128_000 },
 		];
 
 		const models = await refresh(context());
 
-		expect(models[0]).toMatchObject({ id: "gpt-6.2-astra", contextWindow: 720_000, maxTokens: 64_000 });
+		expect(models[0]).toMatchObject({ id: "gpt-6.3-astra", contextWindow: 720_000, maxTokens: 64_000 });
 	});
 
 	it("infers context from null limits on startup and refresh without persisting a fallback", async () => {
 		const { path, store, refresh, context } = setup();
-		const id = "openai/gpt-6.2-astra";
+		const id = "openai/gpt-6.3-astra";
 		const backend = store.get("mine")!;
 		store.upsert({
 			...backend,

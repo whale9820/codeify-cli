@@ -5,16 +5,8 @@ import values from "./data/together.json" with { type: "json" };
 import type { Model } from "../types.ts";
 
 export const TOGETHER_MODELS = values as {
-	"MiniMaxAI/MiniMax-M2.7": Model<"openai-completions"> & {
-		id: "MiniMaxAI/MiniMax-M2.7";
-		provider: "together";
-	};
-	"MiniMaxAI/MiniMax-M3": Model<"openai-completions"> & {
-		id: "MiniMaxAI/MiniMax-M3";
-		provider: "together";
-	};
-	"Qwen/Qwen2.5-7B-Instruct-Turbo": Model<"openai-completions"> & {
-		id: "Qwen/Qwen2.5-7B-Instruct-Turbo";
+	"MiniMaxAI/MiniMax-M3.1-Flash": Model<"openai-completions"> & {
+		id: "MiniMaxAI/MiniMax-M3.1-Flash";
 		provider: "together";
 	};
 	"Qwen/Qwen3.5-9B": Model<"openai-completions"> & {
@@ -29,20 +21,36 @@ export const TOGETHER_MODELS = values as {
 		id: "Qwen/Qwen3.7-Max";
 		provider: "together";
 	};
-	"deepseek-ai/DeepSeek-V4-Flash-0731": Model<"openai-completions"> & {
-		id: "deepseek-ai/DeepSeek-V4-Flash-0731";
+	"Qwen/Qwen3.7-Plus": Model<"openai-completions"> & {
+		id: "Qwen/Qwen3.7-Plus";
 		provider: "together";
 	};
-	"deepseek-ai/DeepSeek-V4-Pro-0813": Model<"openai-completions"> & {
-		id: "deepseek-ai/DeepSeek-V4-Pro-0813";
+	"Qwen/Qwen3.8-Flash": Model<"openai-completions"> & {
+		id: "Qwen/Qwen3.8-Flash";
+		provider: "together";
+	};
+	"Qwen/Qwen4-Max": Model<"openai-completions"> & {
+		id: "Qwen/Qwen4-Max";
 		provider: "together";
 	};
 	"deepseek-ai/DeepSeek-V4.1-Flash": Model<"openai-completions"> & {
 		id: "deepseek-ai/DeepSeek-V4.1-Flash";
 		provider: "together";
 	};
-	"meta-llama/Llama-3.3-70B-Instruct-Turbo": Model<"openai-completions"> & {
-		id: "meta-llama/Llama-3.3-70B-Instruct-Turbo";
+	"deepseek-ai/DeepSeek-V4.1-Flash-1017": Model<"openai-completions"> & {
+		id: "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+		provider: "together";
+	};
+	"deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": Model<"openai-completions"> & {
+		id: "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast";
+		provider: "together";
+	};
+	"elorian-labs/glimpse-1.0": Model<"openai-completions"> & {
+		id: "elorian-labs/glimpse-1.0";
+		provider: "together";
+	};
+	"meta-models/Muse-Glimmer-30B": Model<"openai-completions"> & {
+		id: "meta-models/Muse-Glimmer-30B";
 		provider: "together";
 	};
 	"meta-models/Muse-Spark-Open-816B-A42B": Model<"openai-completions"> & {
@@ -53,24 +61,28 @@ export const TOGETHER_MODELS = values as {
 		id: "moonshotai/Kimi-K3";
 		provider: "together";
 	};
+	"moonshotai/Kimi-K3.1-Pro": Model<"openai-completions"> & {
+		id: "moonshotai/Kimi-K3.1-Pro";
+		provider: "together";
+	};
 	"nvidia/NVIDIA-Nemotron-3.5-Super-VL": Model<"openai-completions"> & {
 		id: "nvidia/NVIDIA-Nemotron-3.5-Super-VL";
-		provider: "together";
-	};
-	"nvidia/nemotron-3-ultra-550b-a55b": Model<"openai-completions"> & {
-		id: "nvidia/nemotron-3-ultra-550b-a55b";
-		provider: "together";
-	};
-	"openai/gpt-oss-120b": Model<"openai-completions"> & {
-		id: "openai/gpt-oss-120b";
 		provider: "together";
 	};
 	"reflection/Beam-1.0-501B-A23B": Model<"openai-completions"> & {
 		id: "reflection/Beam-1.0-501B-A23B";
 		provider: "together";
 	};
-	"thinkingmachines/Inkling": Model<"openai-completions"> & {
-		id: "thinkingmachines/Inkling";
+	"ricursive-ai/Ripple-65B-Preview": Model<"openai-completions"> & {
+		id: "ricursive-ai/Ripple-65B-Preview";
+		provider: "together";
+	};
+	"tencent/Hy4": Model<"openai-completions"> & {
+		id: "tencent/Hy4";
+		provider: "together";
+	};
+	"thinkingmachines/Inkling-2-Small": Model<"openai-completions"> & {
+		id: "thinkingmachines/Inkling-2-Small";
 		provider: "together";
 	};
 	"zai-org/GLM-5.2": Model<"openai-completions"> & {

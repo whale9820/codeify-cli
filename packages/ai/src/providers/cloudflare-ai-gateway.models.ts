@@ -13,6 +13,10 @@ export const CLOUDFLARE_AI_GATEWAY_MODELS = values as {
 		id: "claude-fable-5.1";
 		provider: "cloudflare-ai-gateway";
 	};
+	"claude-fable-5.2": Model<"anthropic-messages"> & {
+		id: "claude-fable-5.2";
+		provider: "cloudflare-ai-gateway";
+	};
 	"claude-haiku-4.5": Model<"anthropic-messages"> & {
 		id: "claude-haiku-4.5";
 		provider: "cloudflare-ai-gateway";
@@ -149,6 +153,18 @@ export const CLOUDFLARE_AI_GATEWAY_MODELS = values as {
 		id: "gpt-6.1-sol";
 		provider: "cloudflare-ai-gateway";
 	};
+	"gpt-6.1-terra": Model<"openai-responses"> & {
+		id: "gpt-6.1-terra";
+		provider: "cloudflare-ai-gateway";
+	};
+	"gpt-6.2-astra": Model<"openai-responses"> & {
+		id: "gpt-6.2-astra";
+		provider: "cloudflare-ai-gateway";
+	};
+	"gpt-6.2-sol": Model<"openai-responses"> & {
+		id: "gpt-6.2-sol";
+		provider: "cloudflare-ai-gateway";
+	};
 	"o3": Model<"openai-responses"> & {
 		id: "o3";
 		provider: "cloudflare-ai-gateway";
@@ -161,12 +177,12 @@ export const CLOUDFLARE_AI_GATEWAY_MODELS = values as {
 		id: "o4-mini";
 		provider: "cloudflare-ai-gateway";
 	};
-	"workers-ai/@cf/deepseek-ai/deepseek-v4-flash-0731": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/deepseek-ai/deepseek-v4-flash-0731";
+	"workers-ai/@cf/daily-co/phonellm-mini-alpha-2": Model<"openai-completions"> & {
+		id: "workers-ai/@cf/daily-co/phonellm-mini-alpha-2";
 		provider: "cloudflare-ai-gateway";
 	};
-	"workers-ai/@cf/deepseek-ai/deepseek-v4-pro-0813": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/deepseek-ai/deepseek-v4-pro-0813";
+	"workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017": Model<"openai-completions"> & {
+		id: "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 		provider: "cloudflare-ai-gateway";
 	};
 	"workers-ai/@cf/google/gemma-4-26b-a4b-it": Model<"openai-completions"> & {
@@ -189,18 +205,6 @@ export const CLOUDFLARE_AI_GATEWAY_MODELS = values as {
 		id: "workers-ai/@cf/mistralai/mistral-small-3.1-24b-instruct";
 		provider: "cloudflare-ai-gateway";
 	};
-	"workers-ai/@cf/moonshotai/kimi-k2.6": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/moonshotai/kimi-k2.6";
-		provider: "cloudflare-ai-gateway";
-	};
-	"workers-ai/@cf/moonshotai/kimi-k2.7-code": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/moonshotai/kimi-k2.7-code";
-		provider: "cloudflare-ai-gateway";
-	};
-	"workers-ai/@cf/nvidia/nemotron-3-120b-a12b": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/nvidia/nemotron-3-120b-a12b";
-		provider: "cloudflare-ai-gateway";
-	};
 	"workers-ai/@cf/openai/gpt-oss-120b": Model<"openai-completions"> & {
 		id: "workers-ai/@cf/openai/gpt-oss-120b";
 		provider: "cloudflare-ai-gateway";
@@ -209,28 +213,20 @@ export const CLOUDFLARE_AI_GATEWAY_MODELS = values as {
 		id: "workers-ai/@cf/openai/gpt-oss-20b";
 		provider: "cloudflare-ai-gateway";
 	};
-	"workers-ai/@cf/qwen/qwen3-30b-a3b-fp8": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/qwen/qwen3-30b-a3b-fp8";
-		provider: "cloudflare-ai-gateway";
-	};
 	"workers-ai/@cf/qwen/qwen3.8-27b": Model<"openai-completions"> & {
 		id: "workers-ai/@cf/qwen/qwen3.8-27b";
+		provider: "cloudflare-ai-gateway";
+	};
+	"workers-ai/@cf/thinkingmachines/inkling-2-small": Model<"openai-completions"> & {
+		id: "workers-ai/@cf/thinkingmachines/inkling-2-small";
 		provider: "cloudflare-ai-gateway";
 	};
 	"workers-ai/@cf/zai-org/glm-4.7-flash": Model<"openai-completions"> & {
 		id: "workers-ai/@cf/zai-org/glm-4.7-flash";
 		provider: "cloudflare-ai-gateway";
 	};
-	"workers-ai/@cf/zai-org/glm-5.2": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/zai-org/glm-5.2";
-		provider: "cloudflare-ai-gateway";
-	};
 	"workers-ai/@cf/zai-org/glm-5.3": Model<"openai-completions"> & {
 		id: "workers-ai/@cf/zai-org/glm-5.3";
-		provider: "cloudflare-ai-gateway";
-	};
-	"workers-ai/@cf/zai-org/glm-5.3-flash": Model<"openai-completions"> & {
-		id: "workers-ai/@cf/zai-org/glm-5.3-flash";
 		provider: "cloudflare-ai-gateway";
 	};
 };

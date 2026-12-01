@@ -21,6 +21,10 @@ export const OPENCODE_MODELS = values as {
 		id: "claude-fable-5-1";
 		provider: "opencode";
 	};
+	"claude-fable-5-2": Model<"anthropic-messages"> & {
+		id: "claude-fable-5-2";
+		provider: "opencode";
+	};
 	"claude-haiku-4-5": Model<"anthropic-messages"> & {
 		id: "claude-haiku-4-5";
 		provider: "opencode";
@@ -53,10 +57,6 @@ export const OPENCODE_MODELS = values as {
 		id: "claude-opus-5-5";
 		provider: "opencode";
 	};
-	"claude-sonnet-4": Model<"anthropic-messages"> & {
-		id: "claude-sonnet-4";
-		provider: "opencode";
-	};
 	"claude-sonnet-4-5": Model<"anthropic-messages"> & {
 		id: "claude-sonnet-4-5";
 		provider: "opencode";
@@ -73,14 +73,6 @@ export const OPENCODE_MODELS = values as {
 		id: "claude-sonnet-5-5";
 		provider: "opencode";
 	};
-	"deepseek-v4-flash": Model<"openai-completions"> & {
-		id: "deepseek-v4-flash";
-		provider: "opencode";
-	};
-	"deepseek-v4-flash-vision-exp": Model<"openai-completions"> & {
-		id: "deepseek-v4-flash-vision-exp";
-		provider: "opencode";
-	};
 	"deepseek-v4-pro": Model<"openai-completions"> & {
 		id: "deepseek-v4-pro";
 		provider: "opencode";
@@ -93,16 +85,8 @@ export const OPENCODE_MODELS = values as {
 		id: "deepseek-v4.1-flash-free";
 		provider: "opencode";
 	};
-	"glm-5": Model<"openai-completions"> & {
-		id: "glm-5";
-		provider: "opencode";
-	};
-	"glm-5.1": Model<"openai-completions"> & {
-		id: "glm-5.1";
-		provider: "opencode";
-	};
-	"glm-5.2": Model<"openai-completions"> & {
-		id: "glm-5.2";
+	"flint-40b-free": Model<"openai-completions"> & {
+		id: "flint-40b-free";
 		provider: "opencode";
 	};
 	"glm-5.3": Model<"openai-completions"> & {
@@ -111,10 +95,6 @@ export const OPENCODE_MODELS = values as {
 	};
 	"glm-5.3-flash": Model<"openai-completions"> & {
 		id: "glm-5.3-flash";
-		provider: "opencode";
-	};
-	"glm-5.3-flash-free": Model<"openai-completions"> & {
-		id: "glm-5.3-flash-free";
 		provider: "opencode";
 	};
 	"gpt-5": Model<"openai-responses"> & {
@@ -209,6 +189,14 @@ export const OPENCODE_MODELS = values as {
 		id: "gpt-6.1-sol";
 		provider: "opencode";
 	};
+	"gpt-6.2-astra": Model<"openai-responses"> & {
+		id: "gpt-6.2-astra";
+		provider: "opencode";
+	};
+	"gpt-6.2-sol": Model<"openai-responses"> & {
+		id: "gpt-6.2-sol";
+		provider: "opencode";
+	};
 	"grok-4.5": Model<"openai-responses"> & {
 		id: "grok-4.5";
 		provider: "opencode";
@@ -225,24 +213,20 @@ export const OPENCODE_MODELS = values as {
 		id: "grok-build-0.1";
 		provider: "opencode";
 	};
-	"kimi-k2.5": Model<"openai-completions"> & {
-		id: "kimi-k2.5";
+	"hy4-flash-free": Model<"openai-completions"> & {
+		id: "hy4-flash-free";
 		provider: "opencode";
 	};
-	"kimi-k2.6": Model<"openai-completions"> & {
-		id: "kimi-k2.6";
-		provider: "opencode";
-	};
-	"kimi-k2.7-code": Model<"openai-completions"> & {
-		id: "kimi-k2.7-code";
+	"iceman-free": Model<"openai-completions"> & {
+		id: "iceman-free";
 		provider: "opencode";
 	};
 	"kimi-k3": Model<"openai-completions"> & {
 		id: "kimi-k3";
 		provider: "opencode";
 	};
-	"longcat-2.5-preview-free": Model<"openai-completions"> & {
-		id: "longcat-2.5-preview-free";
+	"kimi-k3.1-pro": Model<"openai-completions"> & {
+		id: "kimi-k3.1-pro";
 		provider: "opencode";
 	};
 	"mimo-v2.6-flash-free": Model<"openai-completions"> & {
@@ -265,6 +249,10 @@ export const OPENCODE_MODELS = values as {
 		id: "mistral-large-4";
 		provider: "opencode";
 	};
+	"muse-ember-1.0": Model<"openai-responses"> & {
+		id: "muse-ember-1.0";
+		provider: "opencode";
+	};
 	"muse-spark-1.2": Model<"openai-responses"> & {
 		id: "muse-spark-1.2";
 		provider: "opencode";
@@ -273,8 +261,8 @@ export const OPENCODE_MODELS = values as {
 		id: "muse-spark-1.3";
 		provider: "opencode";
 	};
-	"nemotron-3-ultra-free": Model<"openai-completions"> & {
-		id: "nemotron-3-ultra-free";
+	"muse-wonder-1.0": Model<"openai-responses"> & {
+		id: "muse-wonder-1.0";
 		provider: "opencode";
 	};
 	"nemotron-3.5-lightning-free": Model<"openai-completions"> & {
@@ -301,8 +289,12 @@ export const OPENCODE_MODELS = values as {
 		id: "qwen3.8-max";
 		provider: "opencode";
 	};
-	"space-bunny-free": Model<"openai-completions"> & {
-		id: "space-bunny-free";
+	"seaglass-alpha-free": Model<"openai-completions"> & {
+		id: "seaglass-alpha-free";
+		provider: "opencode";
+	};
+	"tidepool-alpha-free": Model<"openai-completions"> & {
+		id: "tidepool-alpha-free";
 		provider: "opencode";
 	};
 };

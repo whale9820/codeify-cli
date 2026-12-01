@@ -81,7 +81,7 @@ describe("glob tool support", () => {
 	});
 
 	it("activates glob when tools: ['glob'] is provided to createAgentSession", async () => {
-		const model = getModel("anthropic", "claude-sonnet-4-5");
+		const model = getModel("anthropic", "claude-sonnet-4-6");
 		expect(model).toBeTruthy();
 
 		const { session } = await createAgentSession({
@@ -97,7 +97,7 @@ describe("glob tool support", () => {
 	});
 
 	it("activates glob when canonical Claude Code PascalCase tools: ['Glob'] is provided", async () => {
-		const model = getModel("anthropic", "claude-sonnet-4-5");
+		const model = getModel("anthropic", "claude-sonnet-4-6");
 		expect(model).toBeTruthy();
 
 		const { session } = await createAgentSession({
@@ -127,7 +127,7 @@ describe("glob tool support", () => {
 		expect(createTool("Write", cwd).name).toBe("write");
 		expect(createTool("Glob", cwd).name).toBe("glob");
 
-		const model = getModel("anthropic", "claude-sonnet-4-5");
+		const model = getModel("anthropic", "claude-sonnet-4-6");
 		expect(model).toBeTruthy();
 
 		const { session } = await createAgentSession({

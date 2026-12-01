@@ -152,7 +152,7 @@ describe("Responses API tool result images", () => {
 	});
 
 	describe("GitHub Copilot Responses Provider (gpt-5-mini)", () => {
-		const model = getModel("github-copilot", "gpt-5-mini");
+		const model = getModel("github-copilot", "gpt-5.4-nano");
 
 		it.skipIf(!githubCopilotToken)(
 			"should send tool result images in function_call_output",

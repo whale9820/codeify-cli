@@ -5,16 +5,12 @@ import values from "./data/huggingface.json" with { type: "json" };
 import type { Model } from "../types.ts";
 
 export const HUGGINGFACE_MODELS = values as {
-	"MiniMaxAI/MiniMax-M1-80k": Model<"openai-completions"> & {
-		id: "MiniMaxAI/MiniMax-M1-80k";
+	"CohereLabs/command-a-plus-05-2026-bf16": Model<"openai-completions"> & {
+		id: "CohereLabs/command-a-plus-05-2026-bf16";
 		provider: "huggingface";
 	};
-	"MiniMaxAI/MiniMax-M2": Model<"openai-completions"> & {
-		id: "MiniMaxAI/MiniMax-M2";
-		provider: "huggingface";
-	};
-	"MiniMaxAI/MiniMax-M2.1": Model<"openai-completions"> & {
-		id: "MiniMaxAI/MiniMax-M2.1";
+	"LiquidAI/LFM2.5-24B-A2B": Model<"openai-completions"> & {
+		id: "LiquidAI/LFM2.5-24B-A2B";
 		provider: "huggingface";
 	};
 	"MiniMaxAI/MiniMax-M2.5": Model<"openai-completions"> & {
@@ -29,24 +25,36 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "MiniMaxAI/MiniMax-M3";
 		provider: "huggingface";
 	};
+	"MiniMaxAI/MiniMax-M3.1-Flash": Model<"openai-completions"> & {
+		id: "MiniMaxAI/MiniMax-M3.1-Flash";
+		provider: "huggingface";
+	};
+	"Qwen/Qwen2.5-72B-Instruct": Model<"openai-completions"> & {
+		id: "Qwen/Qwen2.5-72B-Instruct";
+		provider: "huggingface";
+	};
 	"Qwen/Qwen2.5-Coder-32B-Instruct": Model<"openai-completions"> & {
 		id: "Qwen/Qwen2.5-Coder-32B-Instruct";
 		provider: "huggingface";
 	};
-	"Qwen/Qwen3-235B-A22B": Model<"openai-completions"> & {
-		id: "Qwen/Qwen3-235B-A22B";
+	"Qwen/Qwen2.5-VL-72B-Instruct": Model<"openai-completions"> & {
+		id: "Qwen/Qwen2.5-VL-72B-Instruct";
+		provider: "huggingface";
+	};
+	"Qwen/Qwen3-14B": Model<"openai-completions"> & {
+		id: "Qwen/Qwen3-14B";
 		provider: "huggingface";
 	};
 	"Qwen/Qwen3-235B-A22B-Instruct-2507": Model<"openai-completions"> & {
 		id: "Qwen/Qwen3-235B-A22B-Instruct-2507";
 		provider: "huggingface";
 	};
-	"Qwen/Qwen3-235B-A22B-Thinking-2507": Model<"openai-completions"> & {
-		id: "Qwen/Qwen3-235B-A22B-Thinking-2507";
-		provider: "huggingface";
-	};
 	"Qwen/Qwen3-30B-A3B": Model<"openai-completions"> & {
 		id: "Qwen/Qwen3-30B-A3B";
+		provider: "huggingface";
+	};
+	"Qwen/Qwen3-30B-A3B-Instruct-2507": Model<"openai-completions"> & {
+		id: "Qwen/Qwen3-30B-A3B-Instruct-2507";
 		provider: "huggingface";
 	};
 	"Qwen/Qwen3-32B": Model<"openai-completions"> & {
@@ -69,24 +77,16 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "Qwen/Qwen3-Next-80B-A3B-Instruct";
 		provider: "huggingface";
 	};
-	"Qwen/Qwen3-Next-80B-A3B-Thinking": Model<"openai-completions"> & {
-		id: "Qwen/Qwen3-Next-80B-A3B-Thinking";
-		provider: "huggingface";
-	};
 	"Qwen/Qwen3-VL-235B-A22B-Instruct": Model<"openai-completions"> & {
 		id: "Qwen/Qwen3-VL-235B-A22B-Instruct";
-		provider: "huggingface";
-	};
-	"Qwen/Qwen3-VL-235B-A22B-Thinking": Model<"openai-completions"> & {
-		id: "Qwen/Qwen3-VL-235B-A22B-Thinking";
 		provider: "huggingface";
 	};
 	"Qwen/Qwen3-VL-30B-A3B-Instruct": Model<"openai-completions"> & {
 		id: "Qwen/Qwen3-VL-30B-A3B-Instruct";
 		provider: "huggingface";
 	};
-	"Qwen/Qwen3.5-122B-A10B": Model<"openai-completions"> & {
-		id: "Qwen/Qwen3.5-122B-A10B";
+	"Qwen/Qwen3-VL-8B-Instruct": Model<"openai-completions"> & {
+		id: "Qwen/Qwen3-VL-8B-Instruct";
 		provider: "huggingface";
 	};
 	"Qwen/Qwen3.5-27B": Model<"openai-completions"> & {
@@ -121,20 +121,20 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "Qwen/Qwen3.8-27B";
 		provider: "huggingface";
 	};
-	"XiaomiMiMo/MiMo-V2-Flash": Model<"openai-completions"> & {
-		id: "XiaomiMiMo/MiMo-V2-Flash";
+	"RadixArk/DaisyRose-27B": Model<"openai-completions"> & {
+		id: "RadixArk/DaisyRose-27B";
 		provider: "huggingface";
 	};
-	"XiaomiMiMo/MiMo-V2.5": Model<"openai-completions"> & {
-		id: "XiaomiMiMo/MiMo-V2.5";
+	"RekaAI/reka-edge-2603": Model<"openai-completions"> & {
+		id: "RekaAI/reka-edge-2603";
 		provider: "huggingface";
 	};
-	"XiaomiMiMo/MiMo-V2.5-Pro": Model<"openai-completions"> & {
-		id: "XiaomiMiMo/MiMo-V2.5-Pro";
+	"XiaomiMiMo/MiMo-V2.6-Flash-RL": Model<"openai-completions"> & {
+		id: "XiaomiMiMo/MiMo-V2.6-Flash-RL";
 		provider: "huggingface";
 	};
-	"deepseek-ai/DeepSeek-R1": Model<"openai-completions"> & {
-		id: "deepseek-ai/DeepSeek-R1";
+	"XiaomiMiMo/MiMo-V2.6-Pro-RL": Model<"openai-completions"> & {
+		id: "XiaomiMiMo/MiMo-V2.6-Pro-RL";
 		provider: "huggingface";
 	};
 	"deepseek-ai/DeepSeek-R1-0528": Model<"openai-completions"> & {
@@ -181,6 +181,10 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "deepseek-ai/DeepSeek-V4.1-Flash";
 		provider: "huggingface";
 	};
+	"deepseek-ai/DeepSeek-V4.1-Flash-1017": Model<"openai-completions"> & {
+		id: "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+		provider: "huggingface";
+	};
 	"google/gemma-3-12b-it": Model<"openai-completions"> & {
 		id: "google/gemma-3-12b-it";
 		provider: "huggingface";
@@ -201,24 +205,56 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "google/gemma-4-31B-it";
 		provider: "huggingface";
 	};
+	"ibm-granite/granite-4.2-8b": Model<"openai-completions"> & {
+		id: "ibm-granite/granite-4.2-8b";
+		provider: "huggingface";
+	};
+	"inclusionAI/Ling-3.0-flash": Model<"openai-completions"> & {
+		id: "inclusionAI/Ling-3.0-flash";
+		provider: "huggingface";
+	};
+	"inclusionAI/Ling-3.0-flash-VL": Model<"openai-completions"> & {
+		id: "inclusionAI/Ling-3.0-flash-VL";
+		provider: "huggingface";
+	};
+	"inclusionAI/LingSante-3.1-air-VL": Model<"openai-completions"> & {
+		id: "inclusionAI/LingSante-3.1-air-VL";
+		provider: "huggingface";
+	};
+	"meta-llama/Llama-3.1-70B-Instruct": Model<"openai-completions"> & {
+		id: "meta-llama/Llama-3.1-70B-Instruct";
+		provider: "huggingface";
+	};
 	"meta-llama/Llama-3.1-8B-Instruct": Model<"openai-completions"> & {
 		id: "meta-llama/Llama-3.1-8B-Instruct";
+		provider: "huggingface";
+	};
+	"meta-llama/Llama-3.2-3B-Instruct": Model<"openai-completions"> & {
+		id: "meta-llama/Llama-3.2-3B-Instruct";
 		provider: "huggingface";
 	};
 	"meta-llama/Llama-3.3-70B-Instruct": Model<"openai-completions"> & {
 		id: "meta-llama/Llama-3.3-70B-Instruct";
 		provider: "huggingface";
 	};
-	"moonshotai/Kimi-K2-Instruct": Model<"openai-completions"> & {
-		id: "moonshotai/Kimi-K2-Instruct";
+	"meta-llama/Llama-4-Maverick-17B-128E-Instruct": Model<"openai-completions"> & {
+		id: "meta-llama/Llama-4-Maverick-17B-128E-Instruct";
 		provider: "huggingface";
 	};
-	"moonshotai/Kimi-K2-Instruct-0905": Model<"openai-completions"> & {
-		id: "moonshotai/Kimi-K2-Instruct-0905";
+	"meta-llama/Llama-4-Scout-17B-16E-Instruct": Model<"openai-completions"> & {
+		id: "meta-llama/Llama-4-Scout-17B-16E-Instruct";
 		provider: "huggingface";
 	};
-	"moonshotai/Kimi-K2-Thinking": Model<"openai-completions"> & {
-		id: "moonshotai/Kimi-K2-Thinking";
+	"meta-models/Muse-Glimmer-30B": Model<"openai-completions"> & {
+		id: "meta-models/Muse-Glimmer-30B";
+		provider: "huggingface";
+	};
+	"meta-models/Muse-Spark-Open-816B-A42B": Model<"openai-completions"> & {
+		id: "meta-models/Muse-Spark-Open-816B-A42B";
+		provider: "huggingface";
+	};
+	"mistralai/Mistral-Large-4-1T-A52B": Model<"openai-completions"> & {
+		id: "mistralai/Mistral-Large-4-1T-A52B";
 		provider: "huggingface";
 	};
 	"moonshotai/Kimi-K2.5": Model<"openai-completions"> & {
@@ -237,6 +273,30 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "moonshotai/Kimi-K3";
 		provider: "huggingface";
 	};
+	"moonshotai/Kimi-K3.1-Pro": Model<"openai-completions"> & {
+		id: "moonshotai/Kimi-K3.1-Pro";
+		provider: "huggingface";
+	};
+	"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16": Model<"openai-completions"> & {
+		id: "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16";
+		provider: "huggingface";
+	};
+	"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8": Model<"openai-completions"> & {
+		id: "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8";
+		provider: "huggingface";
+	};
+	"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16": Model<"openai-completions"> & {
+		id: "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16";
+		provider: "huggingface";
+	};
+	"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": Model<"openai-completions"> & {
+		id: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16";
+		provider: "huggingface";
+	};
+	"nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16": Model<"openai-completions"> & {
+		id: "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16";
+		provider: "huggingface";
+	};
 	"openai/gpt-oss-120b": Model<"openai-completions"> & {
 		id: "openai/gpt-oss-120b";
 		provider: "huggingface";
@@ -245,48 +305,40 @@ export const HUGGINGFACE_MODELS = values as {
 		id: "openai/gpt-oss-20b";
 		provider: "huggingface";
 	};
-	"stepfun-ai/Step-3.5-Flash": Model<"openai-completions"> & {
-		id: "stepfun-ai/Step-3.5-Flash";
+	"openai/gpt-oss-safeguard-20b": Model<"openai-completions"> & {
+		id: "openai/gpt-oss-safeguard-20b";
 		provider: "huggingface";
 	};
-	"stepfun-ai/Step-3.7-Flash": Model<"openai-completions"> & {
-		id: "stepfun-ai/Step-3.7-Flash";
+	"reflection/Beam-1.0-501B-A23B": Model<"openai-completions"> & {
+		id: "reflection/Beam-1.0-501B-A23B";
 		provider: "huggingface";
 	};
-	"tencent/Hy3": Model<"openai-completions"> & {
-		id: "tencent/Hy3";
+	"tencent/Hy4": Model<"openai-completions"> & {
+		id: "tencent/Hy4";
 		provider: "huggingface";
 	};
-	"tencent/Hy4-preview": Model<"openai-completions"> & {
-		id: "tencent/Hy4-preview";
+	"tencent/Hy4-flash": Model<"openai-completions"> & {
+		id: "tencent/Hy4-flash";
 		provider: "huggingface";
 	};
 	"thinkingmachines/Inkling": Model<"openai-completions"> & {
 		id: "thinkingmachines/Inkling";
 		provider: "huggingface";
 	};
+	"thinkingmachines/Inkling-2-Mini": Model<"openai-completions"> & {
+		id: "thinkingmachines/Inkling-2-Mini";
+		provider: "huggingface";
+	};
+	"thinkingmachines/Inkling-2-Small": Model<"openai-completions"> & {
+		id: "thinkingmachines/Inkling-2-Small";
+		provider: "huggingface";
+	};
 	"thinkingmachines/Inkling-Small": Model<"openai-completions"> & {
 		id: "thinkingmachines/Inkling-Small";
 		provider: "huggingface";
 	};
-	"zai-org/GLM-4.5": Model<"openai-completions"> & {
-		id: "zai-org/GLM-4.5";
-		provider: "huggingface";
-	};
-	"zai-org/GLM-4.5-Air": Model<"openai-completions"> & {
-		id: "zai-org/GLM-4.5-Air";
-		provider: "huggingface";
-	};
-	"zai-org/GLM-4.5V": Model<"openai-completions"> & {
-		id: "zai-org/GLM-4.5V";
-		provider: "huggingface";
-	};
 	"zai-org/GLM-4.6": Model<"openai-completions"> & {
 		id: "zai-org/GLM-4.6";
-		provider: "huggingface";
-	};
-	"zai-org/GLM-4.6V-Flash": Model<"openai-completions"> & {
-		id: "zai-org/GLM-4.6V-Flash";
 		provider: "huggingface";
 	};
 	"zai-org/GLM-4.7": Model<"openai-completions"> & {
@@ -299,10 +351,6 @@ export const HUGGINGFACE_MODELS = values as {
 	};
 	"zai-org/GLM-5": Model<"openai-completions"> & {
 		id: "zai-org/GLM-5";
-		provider: "huggingface";
-	};
-	"zai-org/GLM-5.1": Model<"openai-completions"> & {
-		id: "zai-org/GLM-5.1";
 		provider: "huggingface";
 	};
 	"zai-org/GLM-5.2": Model<"openai-completions"> & {

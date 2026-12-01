@@ -57,6 +57,14 @@ export const OPENROUTER_MODELS = values as {
 		id: "anthropic/claude-fable-5.1:batch";
 		provider: "openrouter";
 	};
+	"anthropic/claude-fable-5.2": Model<"openai-completions"> & {
+		id: "anthropic/claude-fable-5.2";
+		provider: "openrouter";
+	};
+	"anthropic/claude-fable-5.2:batch": Model<"openai-completions"> & {
+		id: "anthropic/claude-fable-5.2:batch";
+		provider: "openrouter";
+	};
 	"anthropic/claude-fable-5:batch": Model<"openai-completions"> & {
 		id: "anthropic/claude-fable-5:batch";
 		provider: "openrouter";
@@ -137,10 +145,6 @@ export const OPENROUTER_MODELS = values as {
 		id: "anthropic/claude-sonnet-4.5";
 		provider: "openrouter";
 	};
-	"anthropic/claude-sonnet-4.5:batch": Model<"openai-completions"> & {
-		id: "anthropic/claude-sonnet-4.5:batch";
-		provider: "openrouter";
-	};
 	"anthropic/claude-sonnet-4.6": Model<"openai-completions"> & {
 		id: "anthropic/claude-sonnet-4.6";
 		provider: "openrouter";
@@ -165,28 +169,20 @@ export const OPENROUTER_MODELS = values as {
 		id: "anthropic/claude-sonnet-5:batch";
 		provider: "openrouter";
 	};
-	"arcee-ai/trinity-large-thinking": Model<"openai-completions"> & {
-		id: "arcee-ai/trinity-large-thinking";
-		provider: "openrouter";
-	};
 	"auto": Model<"openai-completions"> & {
 		id: "auto";
 		provider: "openrouter";
 	};
-	"bytedance-seed/seed-1.6": Model<"openai-completions"> & {
-		id: "bytedance-seed/seed-1.6";
+	"baidu/ernie-5.5-flash-preview:free": Model<"openai-completions"> & {
+		id: "baidu/ernie-5.5-flash-preview:free";
 		provider: "openrouter";
 	};
-	"bytedance-seed/seed-1.6-flash": Model<"openai-completions"> & {
-		id: "bytedance-seed/seed-1.6-flash";
+	"baidu/ernie-light-dt-1.0-intl": Model<"openai-completions"> & {
+		id: "baidu/ernie-light-dt-1.0-intl";
 		provider: "openrouter";
 	};
 	"bytedance-seed/seed-2-1-turbo": Model<"openai-completions"> & {
 		id: "bytedance-seed/seed-2-1-turbo";
-		provider: "openrouter";
-	};
-	"bytedance-seed/seed-2.0-code": Model<"openai-completions"> & {
-		id: "bytedance-seed/seed-2.0-code";
 		provider: "openrouter";
 	};
 	"bytedance-seed/seed-2.0-lite": Model<"openai-completions"> & {
@@ -195,6 +191,10 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"bytedance-seed/seed-2.0-mini": Model<"openai-completions"> & {
 		id: "bytedance-seed/seed-2.0-mini";
+		provider: "openrouter";
+	};
+	"cohere/command-a": Model<"openai-completions"> & {
+		id: "cohere/command-a";
 		provider: "openrouter";
 	};
 	"cohere/command-a-plus": Model<"openai-completions"> & {
@@ -209,8 +209,8 @@ export const OPENROUTER_MODELS = values as {
 		id: "cohere/command-r-plus-08-2024";
 		provider: "openrouter";
 	};
-	"cohere/north-mini-code:free": Model<"openai-completions"> & {
-		id: "cohere/north-mini-code:free";
+	"cohere/command-r7b-12-2024": Model<"openai-completions"> & {
+		id: "cohere/command-r7b-12-2024";
 		provider: "openrouter";
 	};
 	"deepseek/deepseek-chat": Model<"openai-completions"> & {
@@ -223,10 +223,6 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"deepseek/deepseek-chat-v3.1": Model<"openai-completions"> & {
 		id: "deepseek/deepseek-chat-v3.1";
-		provider: "openrouter";
-	};
-	"deepseek/deepseek-r1": Model<"openai-completions"> & {
-		id: "deepseek/deepseek-r1";
 		provider: "openrouter";
 	};
 	"deepseek/deepseek-r1-0528": Model<"openai-completions"> & {
@@ -253,6 +249,10 @@ export const OPENROUTER_MODELS = values as {
 		id: "deepseek/deepseek-v4-flash-0731";
 		provider: "openrouter";
 	};
+	"deepseek/deepseek-v4-flash-0731:batch": Model<"openai-completions"> & {
+		id: "deepseek/deepseek-v4-flash-0731:batch";
+		provider: "openrouter";
+	};
 	"deepseek/deepseek-v4-flash-vision-exp": Model<"openai-completions"> & {
 		id: "deepseek/deepseek-v4-flash-vision-exp";
 		provider: "openrouter";
@@ -273,12 +273,12 @@ export const OPENROUTER_MODELS = values as {
 		id: "deepseek/deepseek-v4.1-flash-1017";
 		provider: "openrouter";
 	};
-	"deepseek/deepseek-v4.1-flash:batch": Model<"openai-completions"> & {
-		id: "deepseek/deepseek-v4.1-flash:batch";
+	"deepseek/deepseek-v4.1-flash-1017:batch": Model<"openai-completions"> & {
+		id: "deepseek/deepseek-v4.1-flash-1017:batch";
 		provider: "openrouter";
 	};
-	"dots-studio/dots-3-note-preview:free": Model<"openai-completions"> & {
-		id: "dots-studio/dots-3-note-preview:free";
+	"deepseek/deepseek-v4.1-flash:batch": Model<"openai-completions"> & {
+		id: "deepseek/deepseek-v4.1-flash:batch";
 		provider: "openrouter";
 	};
 	"elorian/glimpse": Model<"openai-completions"> & {
@@ -289,32 +289,12 @@ export const OPENROUTER_MODELS = values as {
 		id: "fireworks/ember-1";
 		provider: "openrouter";
 	};
-	"google/gemini-2.5-flash": Model<"openai-completions"> & {
-		id: "google/gemini-2.5-flash";
-		provider: "openrouter";
-	};
 	"google/gemini-2.5-flash-lite": Model<"openai-completions"> & {
 		id: "google/gemini-2.5-flash-lite";
 		provider: "openrouter";
 	};
-	"google/gemini-2.5-flash-lite:batch": Model<"openai-completions"> & {
-		id: "google/gemini-2.5-flash-lite:batch";
-		provider: "openrouter";
-	};
-	"google/gemini-2.5-flash:batch": Model<"openai-completions"> & {
-		id: "google/gemini-2.5-flash:batch";
-		provider: "openrouter";
-	};
-	"google/gemini-2.5-pro": Model<"openai-completions"> & {
-		id: "google/gemini-2.5-pro";
-		provider: "openrouter";
-	};
 	"google/gemini-2.5-pro-preview": Model<"openai-completions"> & {
 		id: "google/gemini-2.5-pro-preview";
-		provider: "openrouter";
-	};
-	"google/gemini-2.5-pro:batch": Model<"openai-completions"> & {
-		id: "google/gemini-2.5-pro:batch";
 		provider: "openrouter";
 	};
 	"google/gemini-3-flash-preview": Model<"openai-completions"> & {
@@ -401,6 +381,30 @@ export const OPENROUTER_MODELS = values as {
 		id: "google/gemini-4-argon:batch";
 		provider: "openrouter";
 	};
+	"google/gemini-4-carbon": Model<"openai-completions"> & {
+		id: "google/gemini-4-carbon";
+		provider: "openrouter";
+	};
+	"google/gemini-4-carbon:batch": Model<"openai-completions"> & {
+		id: "google/gemini-4-carbon:batch";
+		provider: "openrouter";
+	};
+	"google/gemini-4-hydrogen": Model<"openai-completions"> & {
+		id: "google/gemini-4-hydrogen";
+		provider: "openrouter";
+	};
+	"google/gemini-4-hydrogen:batch": Model<"openai-completions"> & {
+		id: "google/gemini-4-hydrogen:batch";
+		provider: "openrouter";
+	};
+	"google/gemini-4-neon": Model<"openai-completions"> & {
+		id: "google/gemini-4-neon";
+		provider: "openrouter";
+	};
+	"google/gemini-4-neon:batch": Model<"openai-completions"> & {
+		id: "google/gemini-4-neon:batch";
+		provider: "openrouter";
+	};
 	"google/gemini-nano-banana-2.1": Model<"openai-completions"> & {
 		id: "google/gemini-nano-banana-2.1";
 		provider: "openrouter";
@@ -433,14 +437,6 @@ export const OPENROUTER_MODELS = values as {
 		id: "ibm-granite/granite-4.2-8b";
 		provider: "openrouter";
 	};
-	"inception/mercury-2": Model<"openai-completions"> & {
-		id: "inception/mercury-2";
-		provider: "openrouter";
-	};
-	"inception/mercury-2.5": Model<"openai-completions"> & {
-		id: "inception/mercury-2.5";
-		provider: "openrouter";
-	};
 	"inclusionai/ling-3.0-flash": Model<"openai-completions"> & {
 		id: "inclusionai/ling-3.0-flash";
 		provider: "openrouter";
@@ -453,16 +449,32 @@ export const OPENROUTER_MODELS = values as {
 		id: "inclusionai/ling-3.1-flash";
 		provider: "openrouter";
 	};
-	"liquid/lfm-2.5-2.6b:free": Model<"openai-completions"> & {
-		id: "liquid/lfm-2.5-2.6b:free";
+	"inclusionai/ling-3.2-air": Model<"openai-completions"> & {
+		id: "inclusionai/ling-3.2-air";
+		provider: "openrouter";
+	};
+	"inclusionai/ling-3.2-flash": Model<"openai-completions"> & {
+		id: "inclusionai/ling-3.2-flash";
+		provider: "openrouter";
+	};
+	"inclusionai/lingsante-3.1-air-vl": Model<"openai-completions"> & {
+		id: "inclusionai/lingsante-3.1-air-vl";
+		provider: "openrouter";
+	};
+	"kt/midm-k-3.0-pro": Model<"openai-completions"> & {
+		id: "kt/midm-k-3.0-pro";
 		provider: "openrouter";
 	};
 	"liquid/lfm-2.5-24b-a2b": Model<"openai-completions"> & {
 		id: "liquid/lfm-2.5-24b-a2b";
 		provider: "openrouter";
 	};
-	"meituan/longcat-2.0": Model<"openai-completions"> & {
-		id: "meituan/longcat-2.0";
+	"liquid/lfm-3-1.7b": Model<"openai-completions"> & {
+		id: "liquid/lfm-3-1.7b";
+		provider: "openrouter";
+	};
+	"liquid/lfm-3-1.7b:free": Model<"openai-completions"> & {
+		id: "liquid/lfm-3-1.7b:free";
 		provider: "openrouter";
 	};
 	"meta-llama/llama-3.1-70b-instruct": Model<"openai-completions"> & {
@@ -485,8 +497,16 @@ export const OPENROUTER_MODELS = values as {
 		id: "meta-llama/llama-4-scout";
 		provider: "openrouter";
 	};
+	"meta/muse-ember": Model<"openai-completions"> & {
+		id: "meta/muse-ember";
+		provider: "openrouter";
+	};
 	"meta/muse-glimmer-30b": Model<"openai-completions"> & {
 		id: "meta/muse-glimmer-30b";
+		provider: "openrouter";
+	};
+	"meta/muse-glimmer-30b:batch": Model<"openai-completions"> & {
+		id: "meta/muse-glimmer-30b:batch";
 		provider: "openrouter";
 	};
 	"meta/muse-spark-1.1": Model<"openai-completions"> & {
@@ -517,18 +537,6 @@ export const OPENROUTER_MODELS = values as {
 		id: "meta/muse-wonder";
 		provider: "openrouter";
 	};
-	"minimax/minimax-m1": Model<"openai-completions"> & {
-		id: "minimax/minimax-m1";
-		provider: "openrouter";
-	};
-	"minimax/minimax-m2": Model<"openai-completions"> & {
-		id: "minimax/minimax-m2";
-		provider: "openrouter";
-	};
-	"minimax/minimax-m2.1": Model<"openai-completions"> & {
-		id: "minimax/minimax-m2.1";
-		provider: "openrouter";
-	};
 	"minimax/minimax-m2.5": Model<"openai-completions"> & {
 		id: "minimax/minimax-m2.5";
 		provider: "openrouter";
@@ -539,6 +547,14 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"minimax/minimax-m3": Model<"openai-completions"> & {
 		id: "minimax/minimax-m3";
+		provider: "openrouter";
+	};
+	"minimax/minimax-m3.1-flash": Model<"openai-completions"> & {
+		id: "minimax/minimax-m3.1-flash";
+		provider: "openrouter";
+	};
+	"minimax/minimax-m3:batch": Model<"openai-completions"> & {
+		id: "minimax/minimax-m3:batch";
 		provider: "openrouter";
 	};
 	"mistralai/codestral-2508": Model<"openai-completions"> & {
@@ -589,24 +605,12 @@ export const OPENROUTER_MODELS = values as {
 		id: "mistralai/mistral-large-4-0";
 		provider: "openrouter";
 	};
-	"mistralai/mistral-medium-3": Model<"openai-completions"> & {
-		id: "mistralai/mistral-medium-3";
-		provider: "openrouter";
-	};
 	"mistralai/mistral-medium-3-5": Model<"openai-completions"> & {
 		id: "mistralai/mistral-medium-3-5";
 		provider: "openrouter";
 	};
 	"mistralai/mistral-medium-3-5:batch": Model<"openai-completions"> & {
 		id: "mistralai/mistral-medium-3-5:batch";
-		provider: "openrouter";
-	};
-	"mistralai/mistral-medium-3.1": Model<"openai-completions"> & {
-		id: "mistralai/mistral-medium-3.1";
-		provider: "openrouter";
-	};
-	"mistralai/mistral-medium-3.1:batch": Model<"openai-completions"> & {
-		id: "mistralai/mistral-medium-3.1:batch";
 		provider: "openrouter";
 	};
 	"mistralai/mistral-nemo": Model<"openai-completions"> & {
@@ -641,16 +645,8 @@ export const OPENROUTER_MODELS = values as {
 		id: "mistralai/voxtral-small-24b-2507";
 		provider: "openrouter";
 	};
-	"moonshotai/kimi-k2": Model<"openai-completions"> & {
-		id: "moonshotai/kimi-k2";
-		provider: "openrouter";
-	};
 	"moonshotai/kimi-k2-0905": Model<"openai-completions"> & {
 		id: "moonshotai/kimi-k2-0905";
-		provider: "openrouter";
-	};
-	"moonshotai/kimi-k2-thinking": Model<"openai-completions"> & {
-		id: "moonshotai/kimi-k2-thinking";
 		provider: "openrouter";
 	};
 	"moonshotai/kimi-k2.5": Model<"openai-completions"> & {
@@ -669,12 +665,20 @@ export const OPENROUTER_MODELS = values as {
 		id: "moonshotai/kimi-k3";
 		provider: "openrouter";
 	};
+	"moonshotai/kimi-k3.1-pro": Model<"openai-completions"> & {
+		id: "moonshotai/kimi-k3.1-pro";
+		provider: "openrouter";
+	};
+	"moonshotai/kimi-k3.1-pro:batch": Model<"openai-completions"> & {
+		id: "moonshotai/kimi-k3.1-pro:batch";
+		provider: "openrouter";
+	};
 	"moonshotai/kimi-k3:batch": Model<"openai-completions"> & {
 		id: "moonshotai/kimi-k3:batch";
 		provider: "openrouter";
 	};
-	"nex-agi/nex-n2.5-pro": Model<"openai-completions"> & {
-		id: "nex-agi/nex-n2.5-pro";
+	"motif-technologies/motif-3": Model<"openai-completions"> & {
+		id: "motif-technologies/motif-3";
 		provider: "openrouter";
 	};
 	"nvidia/nemotron-3-nano-30b-a3b": Model<"openai-completions"> & {
@@ -687,10 +691,6 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"nvidia/nemotron-3-super-120b-a12b": Model<"openai-completions"> & {
 		id: "nvidia/nemotron-3-super-120b-a12b";
-		provider: "openrouter";
-	};
-	"nvidia/nemotron-3-super-120b-a12b:free": Model<"openai-completions"> & {
-		id: "nvidia/nemotron-3-super-120b-a12b:free";
 		provider: "openrouter";
 	};
 	"nvidia/nemotron-3-ultra-550b-a55b": Model<"openai-completions"> & {
@@ -717,10 +717,6 @@ export const OPENROUTER_MODELS = values as {
 		id: "nvidia/nemotron-3.5-super-vl:free";
 		provider: "openrouter";
 	};
-	"openai/gpt-3.5-turbo": Model<"openai-completions"> & {
-		id: "openai/gpt-3.5-turbo";
-		provider: "openrouter";
-	};
 	"openai/gpt-3.5-turbo-0613": Model<"openai-completions"> & {
 		id: "openai/gpt-3.5-turbo-0613";
 		provider: "openrouter";
@@ -729,16 +725,8 @@ export const OPENROUTER_MODELS = values as {
 		id: "openai/gpt-3.5-turbo-16k";
 		provider: "openrouter";
 	};
-	"openai/gpt-3.5-turbo:batch": Model<"openai-completions"> & {
-		id: "openai/gpt-3.5-turbo:batch";
-		provider: "openrouter";
-	};
 	"openai/gpt-4": Model<"openai-completions"> & {
 		id: "openai/gpt-4";
-		provider: "openrouter";
-	};
-	"openai/gpt-4-turbo": Model<"openai-completions"> & {
-		id: "openai/gpt-4-turbo";
 		provider: "openrouter";
 	};
 	"openai/gpt-4-turbo:batch": Model<"openai-completions"> & {
@@ -1041,6 +1029,54 @@ export const OPENROUTER_MODELS = values as {
 		id: "openai/gpt-6.1-sol:batch";
 		provider: "openrouter";
 	};
+	"openai/gpt-6.1-terra": Model<"openai-completions"> & {
+		id: "openai/gpt-6.1-terra";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.1-terra-pro": Model<"openai-completions"> & {
+		id: "openai/gpt-6.1-terra-pro";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.1-terra-pro:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.1-terra-pro:batch";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.1-terra:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.1-terra:batch";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-astra": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-astra";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-astra-pro": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-astra-pro";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-astra-pro:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-astra-pro:batch";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-astra:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-astra:batch";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-sol": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-sol";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-sol-pro": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-sol-pro";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-sol-pro:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-sol-pro:batch";
+		provider: "openrouter";
+	};
+	"openai/gpt-6.2-sol:batch": Model<"openai-completions"> & {
+		id: "openai/gpt-6.2-sol:batch";
+		provider: "openrouter";
+	};
 	"openai/gpt-audio": Model<"openai-completions"> & {
 		id: "openai/gpt-audio";
 		provider: "openrouter";
@@ -1073,20 +1109,8 @@ export const OPENROUTER_MODELS = values as {
 		id: "openai/gpt-oss-safeguard-20b";
 		provider: "openrouter";
 	};
-	"openai/o1": Model<"openai-completions"> & {
-		id: "openai/o1";
-		provider: "openrouter";
-	};
 	"openai/o3": Model<"openai-completions"> & {
 		id: "openai/o3";
-		provider: "openrouter";
-	};
-	"openai/o3-mini": Model<"openai-completions"> & {
-		id: "openai/o3-mini";
-		provider: "openrouter";
-	};
-	"openai/o3-mini-high": Model<"openai-completions"> & {
-		id: "openai/o3-mini-high";
 		provider: "openrouter";
 	};
 	"openai/o3-mini:batch": Model<"openai-completions"> & {
@@ -1101,14 +1125,6 @@ export const OPENROUTER_MODELS = values as {
 		id: "openai/o3:batch";
 		provider: "openrouter";
 	};
-	"openai/o4-mini": Model<"openai-completions"> & {
-		id: "openai/o4-mini";
-		provider: "openrouter";
-	};
-	"openai/o4-mini-high": Model<"openai-completions"> & {
-		id: "openai/o4-mini-high";
-		provider: "openrouter";
-	};
 	"openai/o4-mini:batch": Model<"openai-completions"> & {
 		id: "openai/o4-mini:batch";
 		provider: "openrouter";
@@ -1119,6 +1135,10 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"openrouter/auto-beta": Model<"openai-completions"> & {
 		id: "openrouter/auto-beta";
+		provider: "openrouter";
+	};
+	"openrouter/auto-code": Model<"openai-completions"> & {
+		id: "openrouter/auto-code";
 		provider: "openrouter";
 	};
 	"openrouter/free": Model<"openai-completions"> & {
@@ -1133,36 +1153,28 @@ export const OPENROUTER_MODELS = values as {
 		id: "openrouter/pareto-code";
 		provider: "openrouter";
 	};
+	"particle-ai/particle-1": Model<"openai-completions"> & {
+		id: "particle-ai/particle-1";
+		provider: "openrouter";
+	};
+	"particle-ai/particle-1:free": Model<"openai-completions"> & {
+		id: "particle-ai/particle-1:free";
+		provider: "openrouter";
+	};
 	"perceptron/perceptron-mk1.5": Model<"openai-completions"> & {
 		id: "perceptron/perceptron-mk1.5";
-		provider: "openrouter";
-	};
-	"poolside/laguna-s-2.1": Model<"openai-completions"> & {
-		id: "poolside/laguna-s-2.1";
-		provider: "openrouter";
-	};
-	"poolside/laguna-s-2.1:free": Model<"openai-completions"> & {
-		id: "poolside/laguna-s-2.1:free";
-		provider: "openrouter";
-	};
-	"poolside/laguna-xs-2.1": Model<"openai-completions"> & {
-		id: "poolside/laguna-xs-2.1";
-		provider: "openrouter";
-	};
-	"poolside/laguna-xs-2.1:free": Model<"openai-completions"> & {
-		id: "poolside/laguna-xs-2.1:free";
 		provider: "openrouter";
 	};
 	"prism-ml/ternary-bonsai-2-27b": Model<"openai-completions"> & {
 		id: "prism-ml/ternary-bonsai-2-27b";
 		provider: "openrouter";
 	};
-	"qwen/qwen-2.5-72b-instruct": Model<"openai-completions"> & {
-		id: "qwen/qwen-2.5-72b-instruct";
+	"prism-ml/ternary-bonsai-2-9b": Model<"openai-completions"> & {
+		id: "prism-ml/ternary-bonsai-2-9b";
 		provider: "openrouter";
 	};
-	"qwen/qwen-2.5-7b-instruct": Model<"openai-completions"> & {
-		id: "qwen/qwen-2.5-7b-instruct";
+	"qwen/qwen-2.5-72b-instruct": Model<"openai-completions"> & {
+		id: "qwen/qwen-2.5-72b-instruct";
 		provider: "openrouter";
 	};
 	"qwen/qwen-plus": Model<"openai-completions"> & {
@@ -1175,10 +1187,6 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"qwen/qwen3-235b-a22b-2507": Model<"openai-completions"> & {
 		id: "qwen/qwen3-235b-a22b-2507";
-		provider: "openrouter";
-	};
-	"qwen/qwen3-235b-a22b-thinking-2507": Model<"openai-completions"> & {
-		id: "qwen/qwen3-235b-a22b-thinking-2507";
 		provider: "openrouter";
 	};
 	"qwen/qwen3-30b-a3b": Model<"openai-completions"> & {
@@ -1213,20 +1221,12 @@ export const OPENROUTER_MODELS = values as {
 		id: "qwen/qwen3-next-80b-a3b-instruct";
 		provider: "openrouter";
 	};
-	"qwen/qwen3-next-80b-a3b-thinking": Model<"openai-completions"> & {
-		id: "qwen/qwen3-next-80b-a3b-thinking";
-		provider: "openrouter";
-	};
 	"qwen/qwen3-vl-235b-a22b-instruct": Model<"openai-completions"> & {
 		id: "qwen/qwen3-vl-235b-a22b-instruct";
 		provider: "openrouter";
 	};
 	"qwen/qwen3-vl-30b-a3b-instruct": Model<"openai-completions"> & {
 		id: "qwen/qwen3-vl-30b-a3b-instruct";
-		provider: "openrouter";
-	};
-	"qwen/qwen3-vl-30b-a3b-thinking": Model<"openai-completions"> & {
-		id: "qwen/qwen3-vl-30b-a3b-thinking";
 		provider: "openrouter";
 	};
 	"qwen/qwen3-vl-8b-instruct": Model<"openai-completions"> & {
@@ -1305,6 +1305,10 @@ export const OPENROUTER_MODELS = values as {
 		id: "qwen/qwen3.8-27b";
 		provider: "openrouter";
 	};
+	"qwen/qwen3.8-27b:batch": Model<"openai-completions"> & {
+		id: "qwen/qwen3.8-27b:batch";
+		provider: "openrouter";
+	};
 	"qwen/qwen3.8-flash": Model<"openai-completions"> & {
 		id: "qwen/qwen3.8-flash";
 		provider: "openrouter";
@@ -1313,12 +1317,28 @@ export const OPENROUTER_MODELS = values as {
 		id: "qwen/qwen3.8-max-0902";
 		provider: "openrouter";
 	};
+	"qwen/qwen3.8-max-0902:batch": Model<"openai-completions"> & {
+		id: "qwen/qwen3.8-max-0902:batch";
+		provider: "openrouter";
+	};
 	"qwen/qwen3.8-max-prime": Model<"openai-completions"> & {
 		id: "qwen/qwen3.8-max-prime";
 		provider: "openrouter";
 	};
 	"qwen/qwen3.8-omni-flash": Model<"openai-completions"> & {
 		id: "qwen/qwen3.8-omni-flash";
+		provider: "openrouter";
+	};
+	"qwen/qwen4-max": Model<"openai-completions"> & {
+		id: "qwen/qwen4-max";
+		provider: "openrouter";
+	};
+	"radixark/daisyrose-27b": Model<"openai-completions"> & {
+		id: "radixark/daisyrose-27b";
+		provider: "openrouter";
+	};
+	"recursive/flint-v1.0:free": Model<"openai-completions"> & {
+		id: "recursive/flint-v1.0:free";
 		provider: "openrouter";
 	};
 	"reflection/beam-1.0-501b-a23b": Model<"openai-completions"> & {
@@ -1331,6 +1351,10 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"relace/relace-search": Model<"openai-completions"> & {
 		id: "relace/relace-search";
+		provider: "openrouter";
+	};
+	"ricursiveai/ripple-65b-preview": Model<"openai-completions"> & {
+		id: "ricursiveai/ripple-65b-preview";
 		provider: "openrouter";
 	};
 	"sakana/fugu-max": Model<"openai-completions"> & {
@@ -1349,12 +1373,16 @@ export const OPENROUTER_MODELS = values as {
 		id: "sakana/sakana-namazu";
 		provider: "openrouter";
 	};
-	"stepfun/step-3.5-flash": Model<"openai-completions"> & {
-		id: "stepfun/step-3.5-flash";
+	"scaledown/toolcall:free": Model<"openai-completions"> & {
+		id: "scaledown/toolcall:free";
 		provider: "openrouter";
 	};
 	"stepfun/step-3.7-flash": Model<"openai-completions"> & {
 		id: "stepfun/step-3.7-flash";
+		provider: "openrouter";
+	};
+	"stepfun/step-5": Model<"openai-completions"> & {
+		id: "stepfun/step-5";
 		provider: "openrouter";
 	};
 	"stepfun/step-5-preview": Model<"openai-completions"> & {
@@ -1365,8 +1393,12 @@ export const OPENROUTER_MODELS = values as {
 		id: "tencent/hy3";
 		provider: "openrouter";
 	};
-	"tencent/hy3-preview": Model<"openai-completions"> & {
-		id: "tencent/hy3-preview";
+	"tencent/hy4": Model<"openai-completions"> & {
+		id: "tencent/hy4";
+		provider: "openrouter";
+	};
+	"tencent/hy4-flash": Model<"openai-completions"> & {
+		id: "tencent/hy4-flash";
 		provider: "openrouter";
 	};
 	"tencent/hy4-preview": Model<"openai-completions"> & {
@@ -1377,36 +1409,36 @@ export const OPENROUTER_MODELS = values as {
 		id: "thinkingmachines/inkling";
 		provider: "openrouter";
 	};
+	"thinkingmachines/inkling-2-mini": Model<"openai-completions"> & {
+		id: "thinkingmachines/inkling-2-mini";
+		provider: "openrouter";
+	};
+	"thinkingmachines/inkling-2-small": Model<"openai-completions"> & {
+		id: "thinkingmachines/inkling-2-small";
+		provider: "openrouter";
+	};
 	"thinkingmachines/inkling-small": Model<"openai-completions"> & {
 		id: "thinkingmachines/inkling-small";
 		provider: "openrouter";
 	};
-	"thinkingmachines/inkling-small:free": Model<"openai-completions"> & {
-		id: "thinkingmachines/inkling-small:free";
-		provider: "openrouter";
-	};
-	"thinkingmachines/inkling:free": Model<"openai-completions"> & {
-		id: "thinkingmachines/inkling:free";
+	"thinkingmachines/inkling-small:batch": Model<"openai-completions"> & {
+		id: "thinkingmachines/inkling-small:batch";
 		provider: "openrouter";
 	};
 	"typesafe/jev-router": Model<"openai-completions"> & {
 		id: "typesafe/jev-router";
 		provider: "openrouter";
 	};
-	"unbiased/pareto-26.10": Model<"openai-completions"> & {
-		id: "unbiased/pareto-26.10";
-		provider: "openrouter";
-	};
-	"unbiased/pareto-26.9": Model<"openai-completions"> & {
-		id: "unbiased/pareto-26.9";
+	"upstage/solar-mini-4-5": Model<"openai-completions"> & {
+		id: "upstage/solar-mini-4-5";
 		provider: "openrouter";
 	};
 	"upstage/solar-mini4": Model<"openai-completions"> & {
 		id: "upstage/solar-mini4";
 		provider: "openrouter";
 	};
-	"upstage/solar-pro-3": Model<"openai-completions"> & {
-		id: "upstage/solar-pro-3";
+	"upstage/solar-pro-4-contributor": Model<"openai-completions"> & {
+		id: "upstage/solar-pro-4-contributor";
 		provider: "openrouter";
 	};
 	"upstage/solar-pro4": Model<"openai-completions"> & {
@@ -1433,24 +1465,24 @@ export const OPENROUTER_MODELS = values as {
 		id: "x-ai/grok-4.6";
 		provider: "openrouter";
 	};
+	"x-ai/grok-4.6:batch": Model<"openai-completions"> & {
+		id: "x-ai/grok-4.6:batch";
+		provider: "openrouter";
+	};
 	"x-ai/grok-4.7": Model<"openai-completions"> & {
 		id: "x-ai/grok-4.7";
 		provider: "openrouter";
 	};
-	"x-ai/grok-build-0.1": Model<"openai-completions"> & {
-		id: "x-ai/grok-build-0.1";
-		provider: "openrouter";
-	};
-	"xiaomi/mimo-v2.5": Model<"openai-completions"> & {
-		id: "xiaomi/mimo-v2.5";
-		provider: "openrouter";
-	};
-	"xiaomi/mimo-v2.5-pro": Model<"openai-completions"> & {
-		id: "xiaomi/mimo-v2.5-pro";
+	"x-ai/grok-4.7:batch": Model<"openai-completions"> & {
+		id: "x-ai/grok-4.7:batch";
 		provider: "openrouter";
 	};
 	"xiaomi/mimo-v2.6-flash": Model<"openai-completions"> & {
 		id: "xiaomi/mimo-v2.6-flash";
+		provider: "openrouter";
+	};
+	"xiaomi/mimo-v2.6-flash-mopd": Model<"openai-completions"> & {
+		id: "xiaomi/mimo-v2.6-flash-mopd";
 		provider: "openrouter";
 	};
 	"xiaomi/mimo-v2.6-pro": Model<"openai-completions"> & {
@@ -1459,10 +1491,6 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"xiaomi/mimo-v2.6-pro-ultraspeed": Model<"openai-completions"> & {
 		id: "xiaomi/mimo-v2.6-pro-ultraspeed";
-		provider: "openrouter";
-	};
-	"xingchen-agi/xing4.0-29b-a4b:free": Model<"openai-completions"> & {
-		id: "xingchen-agi/xing4.0-29b-a4b:free";
 		provider: "openrouter";
 	};
 	"z-ai/glm-4.5": Model<"openai-completions"> & {
@@ -1525,6 +1553,10 @@ export const OPENROUTER_MODELS = values as {
 		id: "z-ai/glm-5.3-flashx";
 		provider: "openrouter";
 	};
+	"z-ai/glm-5.3-flashx-legal": Model<"openai-completions"> & {
+		id: "z-ai/glm-5.3-flashx-legal";
+		provider: "openrouter";
+	};
 	"z-ai/glm-5.3-prime": Model<"openai-completions"> & {
 		id: "z-ai/glm-5.3-prime";
 		provider: "openrouter";
@@ -1565,8 +1597,20 @@ export const OPENROUTER_MODELS = values as {
 		id: "~deepseek/deepseek-v4-flash-latest";
 		provider: "openrouter";
 	};
+	"~google/gemini-carbon-latest": Model<"openai-completions"> & {
+		id: "~google/gemini-carbon-latest";
+		provider: "openrouter";
+	};
 	"~google/gemini-flash-latest": Model<"openai-completions"> & {
 		id: "~google/gemini-flash-latest";
+		provider: "openrouter";
+	};
+	"~google/gemini-hydrogen-latest": Model<"openai-completions"> & {
+		id: "~google/gemini-hydrogen-latest";
+		provider: "openrouter";
+	};
+	"~google/gemini-neon-latest": Model<"openai-completions"> & {
+		id: "~google/gemini-neon-latest";
 		provider: "openrouter";
 	};
 	"~google/gemini-pro-latest": Model<"openai-completions"> & {
@@ -1575,6 +1619,10 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"~moonshotai/kimi-latest": Model<"openai-completions"> & {
 		id: "~moonshotai/kimi-latest";
+		provider: "openrouter";
+	};
+	"~moonshotai/kimi-pro-latest": Model<"openai-completions"> & {
+		id: "~moonshotai/kimi-pro-latest";
 		provider: "openrouter";
 	};
 	"~openai/gpt-astra-latest": Model<"openai-completions"> & {
@@ -1595,10 +1643,6 @@ export const OPENROUTER_MODELS = values as {
 	};
 	"~openai/gpt-terra-latest": Model<"openai-completions"> & {
 		id: "~openai/gpt-terra-latest";
-		provider: "openrouter";
-	};
-	"~unbiased/pareto-latest": Model<"openai-completions"> & {
-		id: "~unbiased/pareto-latest";
 		provider: "openrouter";
 	};
 	"~x-ai/grok-latest": Model<"openai-completions"> & {

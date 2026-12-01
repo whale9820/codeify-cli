@@ -25,7 +25,7 @@ describe("background_task default activation", () => {
 	});
 
 	it("is active by default and described in the system prompt", async () => {
-		const model = getModel("anthropic", "claude-sonnet-4-5");
+		const model = getModel("anthropic", "claude-sonnet-4-6");
 		const { session } = await createAgentSession({ cwd, agentDir, model: model! });
 
 		expect(session.getActiveToolNames()).toContain("background_task");
@@ -35,7 +35,7 @@ describe("background_task default activation", () => {
 	});
 
 	it("can be excluded", async () => {
-		const model = getModel("anthropic", "claude-sonnet-4-5");
+		const model = getModel("anthropic", "claude-sonnet-4-6");
 		const { session } = await createAgentSession({ cwd, agentDir, model: model!, excludeTools: ["background_task"] });
 
 		expect(session.getActiveToolNames()).not.toContain("background_task");

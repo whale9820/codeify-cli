@@ -33,4 +33,8 @@ export const ZAI_CODING_CN_MODELS = values as {
 		id: "glm-5.3-highspeed";
 		provider: "zai-coding-cn";
 	};
+	"glm-5.4": Model<"openai-completions"> & {
+		id: "glm-5.4";
+		provider: "zai-coding-cn";
+	};
 };

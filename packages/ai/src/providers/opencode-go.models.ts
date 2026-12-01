@@ -21,10 +21,6 @@ export const OPENCODE_GO_MODELS = values as {
 		id: "deepseek-v4.1-flash";
 		provider: "opencode-go";
 	};
-	"glm-5.2": Model<"openai-completions"> & {
-		id: "glm-5.2";
-		provider: "opencode-go";
-	};
 	"glm-5.3": Model<"openai-completions"> & {
 		id: "glm-5.3";
 		provider: "opencode-go";
@@ -49,32 +45,32 @@ export const OPENCODE_GO_MODELS = values as {
 		id: "hy3";
 		provider: "opencode-go";
 	};
+	"hy4": Model<"openai-completions"> & {
+		id: "hy4";
+		provider: "opencode-go";
+	};
+	"hy4-flash": Model<"openai-completions"> & {
+		id: "hy4-flash";
+		provider: "opencode-go";
+	};
 	"hy4-preview": Model<"openai-completions"> & {
 		id: "hy4-preview";
 		provider: "opencode-go";
 	};
-	"kimi-k2.7-code": Model<"openai-completions"> & {
-		id: "kimi-k2.7-code";
+	"iceman-contributor-free": Model<"openai-completions"> & {
+		id: "iceman-contributor-free";
 		provider: "opencode-go";
 	};
 	"kimi-k3": Model<"openai-completions"> & {
 		id: "kimi-k3";
 		provider: "opencode-go";
 	};
-	"longcat-2.0": Model<"openai-completions"> & {
-		id: "longcat-2.0";
+	"kimi-k3.1-pro": Model<"openai-completions"> & {
+		id: "kimi-k3.1-pro";
 		provider: "opencode-go";
 	};
-	"longcat-2.5-preview-free": Model<"openai-completions"> & {
-		id: "longcat-2.5-preview-free";
-		provider: "opencode-go";
-	};
-	"mimo-v2.5": Model<"openai-completions"> & {
-		id: "mimo-v2.5";
-		provider: "opencode-go";
-	};
-	"mimo-v2.5-pro": Model<"openai-completions"> & {
-		id: "mimo-v2.5-pro";
+	"longcat-2.5": Model<"openai-completions"> & {
+		id: "longcat-2.5";
 		provider: "opencode-go";
 	};
 	"mimo-v2.6-flash": Model<"openai-completions"> & {
@@ -87,6 +83,10 @@ export const OPENCODE_GO_MODELS = values as {
 	};
 	"minimax-m3": Model<"anthropic-messages"> & {
 		id: "minimax-m3";
+		provider: "opencode-go";
+	};
+	"minimax-m3.1-flash": Model<"openai-completions"> & {
+		id: "minimax-m3.1-flash";
 		provider: "opencode-go";
 	};
 	"muse-spark-1.2-contributor": Model<"openai-responses"> & {
@@ -109,12 +109,12 @@ export const OPENCODE_GO_MODELS = values as {
 		id: "qwen3.8-max";
 		provider: "opencode-go";
 	};
-	"space-bunny": Model<"openai-completions"> & {
-		id: "space-bunny";
+	"qwen4-max": Model<"anthropic-messages"> & {
+		id: "qwen4-max";
 		provider: "opencode-go";
 	};
-	"step-5-preview": Model<"openai-completions"> & {
-		id: "step-5-preview";
+	"step-5": Model<"openai-completions"> & {
+		id: "step-5";
 		provider: "opencode-go";
 	};
 };

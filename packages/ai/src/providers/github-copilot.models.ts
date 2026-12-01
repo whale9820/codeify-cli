@@ -13,6 +13,10 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "claude-fable-5.1";
 		provider: "github-copilot";
 	};
+	"claude-fable-5.2": Model<"openai-completions"> & {
+		id: "claude-fable-5.2";
+		provider: "github-copilot";
+	};
 	"claude-haiku-4.5": Model<"anthropic-messages"> & {
 		id: "claude-haiku-4.5";
 		provider: "github-copilot";
@@ -21,16 +25,8 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "claude-haiku-5.5";
 		provider: "github-copilot";
 	};
-	"claude-opus-4.7": Model<"anthropic-messages"> & {
-		id: "claude-opus-4.7";
-		provider: "github-copilot";
-	};
 	"claude-opus-4.8": Model<"anthropic-messages"> & {
 		id: "claude-opus-4.8";
-		provider: "github-copilot";
-	};
-	"claude-opus-5": Model<"anthropic-messages"> & {
-		id: "claude-opus-5";
 		provider: "github-copilot";
 	};
 	"claude-opus-5.5": Model<"anthropic-messages"> & {
@@ -49,18 +45,6 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "claude-sonnet-5.5";
 		provider: "github-copilot";
 	};
-	"gemini-3.5-flash": Model<"openai-completions"> & {
-		id: "gemini-3.5-flash";
-		provider: "github-copilot";
-	};
-	"gemini-3.6-flash": Model<"openai-completions"> & {
-		id: "gemini-3.6-flash";
-		provider: "github-copilot";
-	};
-	"gemini-3.7-flash": Model<"openai-completions"> & {
-		id: "gemini-3.7-flash";
-		provider: "github-copilot";
-	};
 	"gemini-3.8-flash": Model<"openai-completions"> & {
 		id: "gemini-3.8-flash";
 		provider: "github-copilot";
@@ -69,8 +53,16 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "gemini-4-argon";
 		provider: "github-copilot";
 	};
-	"gpt-5-mini": Model<"openai-responses"> & {
-		id: "gpt-5-mini";
+	"gemini-4-carbon": Model<"openai-completions"> & {
+		id: "gemini-4-carbon";
+		provider: "github-copilot";
+	};
+	"gemini-4-hydrogen": Model<"openai-completions"> & {
+		id: "gemini-4-hydrogen";
+		provider: "github-copilot";
+	};
+	"gemini-4-neon": Model<"openai-completions"> & {
+		id: "gemini-4-neon";
 		provider: "github-copilot";
 	};
 	"gpt-5.2-codex": Model<"openai-responses"> & {
@@ -81,20 +73,8 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "gpt-5.3-codex";
 		provider: "github-copilot";
 	};
-	"gpt-5.4": Model<"openai-responses"> & {
-		id: "gpt-5.4";
-		provider: "github-copilot";
-	};
-	"gpt-5.4-mini": Model<"openai-responses"> & {
-		id: "gpt-5.4-mini";
-		provider: "github-copilot";
-	};
 	"gpt-5.4-nano": Model<"openai-responses"> & {
 		id: "gpt-5.4-nano";
-		provider: "github-copilot";
-	};
-	"gpt-5.5": Model<"openai-responses"> & {
-		id: "gpt-5.5";
 		provider: "github-copilot";
 	};
 	"gpt-5.6-luna": Model<"openai-responses"> & {
@@ -103,10 +83,6 @@ export const GITHUB_COPILOT_MODELS = values as {
 	};
 	"gpt-5.6-sol": Model<"openai-responses"> & {
 		id: "gpt-5.6-sol";
-		provider: "github-copilot";
-	};
-	"gpt-5.6-terra": Model<"openai-responses"> & {
-		id: "gpt-5.6-terra";
 		provider: "github-copilot";
 	};
 	"gpt-6-astra": Model<"openai-completions"> & {
@@ -125,6 +101,18 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "gpt-6.1-sol";
 		provider: "github-copilot";
 	};
+	"gpt-6.1-terra": Model<"openai-completions"> & {
+		id: "gpt-6.1-terra";
+		provider: "github-copilot";
+	};
+	"gpt-6.2-astra": Model<"openai-completions"> & {
+		id: "gpt-6.2-astra";
+		provider: "github-copilot";
+	};
+	"gpt-6.2-sol": Model<"openai-completions"> & {
+		id: "gpt-6.2-sol";
+		provider: "github-copilot";
+	};
 	"grok-4.5": Model<"openai-completions"> & {
 		id: "grok-4.5";
 		provider: "github-copilot";
@@ -137,20 +125,20 @@ export const GITHUB_COPILOT_MODELS = values as {
 		id: "grok-4.7";
 		provider: "github-copilot";
 	};
-	"kimi-k2.7-code": Model<"openai-completions"> & {
-		id: "kimi-k2.7-code";
-		provider: "github-copilot";
-	};
 	"kimi-k3": Model<"openai-completions"> & {
 		id: "kimi-k3";
 		provider: "github-copilot";
 	};
-	"mai-code-1-flash-picker": Model<"openai-responses"> & {
-		id: "mai-code-1-flash-picker";
-		provider: "github-copilot";
-	};
 	"mai-code-1.1-flash": Model<"openai-responses"> & {
 		id: "mai-code-1.1-flash";
+		provider: "github-copilot";
+	};
+	"mai-code-2": Model<"openai-responses"> & {
+		id: "mai-code-2";
+		provider: "github-copilot";
+	};
+	"mai-code-2-flash": Model<"openai-responses"> & {
+		id: "mai-code-2-flash";
 		provider: "github-copilot";
 	};
 };

@@ -9,14 +9,6 @@ export const QWEN_TOKEN_PLAN_MODELS = values as {
 		id: "MiniMax-M2.5";
 		provider: "qwen-token-plan";
 	};
-	"deepseek-v3.2": Model<"openai-completions"> & {
-		id: "deepseek-v3.2";
-		provider: "qwen-token-plan";
-	};
-	"deepseek-v4-flash": Model<"openai-completions"> & {
-		id: "deepseek-v4-flash";
-		provider: "qwen-token-plan";
-	};
 	"deepseek-v4-flash-0731": Model<"openai-completions"> & {
 		id: "deepseek-v4-flash-0731";
 		provider: "qwen-token-plan";
@@ -31,6 +23,10 @@ export const QWEN_TOKEN_PLAN_MODELS = values as {
 	};
 	"deepseek-v4.1-flash": Model<"openai-completions"> & {
 		id: "deepseek-v4.1-flash";
+		provider: "qwen-token-plan";
+	};
+	"deepseek-v4.1-flash-1017": Model<"openai-completions"> & {
+		id: "deepseek-v4.1-flash-1017";
 		provider: "qwen-token-plan";
 	};
 	"glm-5": Model<"openai-completions"> & {
@@ -87,6 +83,10 @@ export const QWEN_TOKEN_PLAN_MODELS = values as {
 	};
 	"qwen3.8-max-preview": Model<"openai-completions"> & {
 		id: "qwen3.8-max-preview";
+		provider: "qwen-token-plan";
+	};
+	"qwen4-max": Model<"openai-completions"> & {
+		id: "qwen4-max";
 		provider: "qwen-token-plan";
 	};
 };

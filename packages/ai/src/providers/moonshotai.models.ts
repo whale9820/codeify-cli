@@ -21,4 +21,12 @@ export const MOONSHOTAI_MODELS = values as {
 		id: "kimi-k3";
 		provider: "moonshotai";
 	};
+	"kimi-k3.1-pro": Model<"openai-completions"> & {
+		id: "kimi-k3.1-pro";
+		provider: "moonshotai";
+	};
+	"kimi-k3.1-pro-highspeed": Model<"openai-completions"> & {
+		id: "kimi-k3.1-pro-highspeed";
+		provider: "moonshotai";
+	};
 };

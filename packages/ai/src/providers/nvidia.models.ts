@@ -5,14 +5,6 @@ import values from "./data/nvidia.json" with { type: "json" };
 import type { Model } from "../types.ts";
 
 export const NVIDIA_MODELS = values as {
-	"deepseek-ai/deepseek-v4.1-flash": Model<"openai-completions"> & {
-		id: "deepseek-ai/deepseek-v4.1-flash";
-		provider: "nvidia";
-	};
-	"google/diffusiongemma-26b-a4b-it": Model<"openai-completions"> & {
-		id: "google/diffusiongemma-26b-a4b-it";
-		provider: "nvidia";
-	};
 	"google/gemma-3-12b-it": Model<"openai-completions"> & {
 		id: "google/gemma-3-12b-it";
 		provider: "nvidia";
@@ -21,36 +13,20 @@ export const NVIDIA_MODELS = values as {
 		id: "google/gemma-3-4b-it";
 		provider: "nvidia";
 	};
-	"meta/llama-3.2-11b-vision-instruct": Model<"openai-completions"> & {
-		id: "meta/llama-3.2-11b-vision-instruct";
+	"minimaxai/minimax-m3.1-flash": Model<"openai-completions"> & {
+		id: "minimaxai/minimax-m3.1-flash";
 		provider: "nvidia";
 	};
-	"meta/llama-3.2-90b-vision-instruct": Model<"openai-completions"> & {
-		id: "meta/llama-3.2-90b-vision-instruct";
+	"mistralai/mistral-large-4-1t-a52b": Model<"openai-completions"> & {
+		id: "mistralai/mistral-large-4-1t-a52b";
 		provider: "nvidia";
 	};
-	"meta/muse-glimmer-30b": Model<"openai-completions"> & {
-		id: "meta/muse-glimmer-30b";
-		provider: "nvidia";
-	};
-	"mistralai/mistral-7b-instruct-v0.3": Model<"openai-completions"> & {
-		id: "mistralai/mistral-7b-instruct-v0.3";
-		provider: "nvidia";
-	};
-	"moonshotai/kimi-k2.6": Model<"openai-completions"> & {
-		id: "moonshotai/kimi-k2.6";
+	"moonshotai/kimi-k3.1-pro": Model<"openai-completions"> & {
+		id: "moonshotai/kimi-k3.1-pro";
 		provider: "nvidia";
 	};
 	"nvidia/cosmos-reason2-8b": Model<"openai-completions"> & {
 		id: "nvidia/cosmos-reason2-8b";
-		provider: "nvidia";
-	};
-	"nvidia/llama-3.1-nemotron-70b-instruct": Model<"openai-completions"> & {
-		id: "nvidia/llama-3.1-nemotron-70b-instruct";
-		provider: "nvidia";
-	};
-	"nvidia/llama-3.1-nemotron-ultra-253b-v1": Model<"openai-completions"> & {
-		id: "nvidia/llama-3.1-nemotron-ultra-253b-v1";
 		provider: "nvidia";
 	};
 	"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": Model<"openai-completions"> & {
@@ -69,16 +45,12 @@ export const NVIDIA_MODELS = values as {
 		id: "nvidia/nemotron-3.5-super-vl-120b-a12b";
 		provider: "nvidia";
 	};
-	"openai/gpt-oss-20b": Model<"openai-completions"> & {
-		id: "openai/gpt-oss-20b";
-		provider: "nvidia";
-	};
 	"poolside/laguna-xs-2.1": Model<"openai-completions"> & {
 		id: "poolside/laguna-xs-2.1";
 		provider: "nvidia";
 	};
-	"z-ai/glm-5.3": Model<"openai-completions"> & {
-		id: "z-ai/glm-5.3";
+	"stepfun-ai/step-5-preview": Model<"openai-completions"> & {
+		id: "stepfun-ai/step-5-preview";
 		provider: "nvidia";
 	};
 	"z-ai/glm-5.3-flash": Model<"openai-completions"> & {

@@ -13,6 +13,10 @@ export const ANTHROPIC_MODELS = values as {
 		id: "claude-fable-5-1";
 		provider: "anthropic";
 	};
+	"claude-fable-5-2": Model<"anthropic-messages"> & {
+		id: "claude-fable-5-2";
+		provider: "anthropic";
+	};
 	"claude-haiku-4-5": Model<"anthropic-messages"> & {
 		id: "claude-haiku-4-5";
 		provider: "anthropic";
@@ -51,14 +55,6 @@ export const ANTHROPIC_MODELS = values as {
 	};
 	"claude-opus-5-5": Model<"anthropic-messages"> & {
 		id: "claude-opus-5-5";
-		provider: "anthropic";
-	};
-	"claude-sonnet-4-5": Model<"anthropic-messages"> & {
-		id: "claude-sonnet-4-5";
-		provider: "anthropic";
-	};
-	"claude-sonnet-4-5-20250929": Model<"anthropic-messages"> & {
-		id: "claude-sonnet-4-5-20250929";
 		provider: "anthropic";
 	};
 	"claude-sonnet-4-6": Model<"anthropic-messages"> & {

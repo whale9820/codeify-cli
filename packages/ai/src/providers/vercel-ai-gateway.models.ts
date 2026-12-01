@@ -9,20 +9,12 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "alibaba/qwen-3-14b";
 		provider: "vercel-ai-gateway";
 	};
-	"alibaba/qwen-3-235b": Model<"anthropic-messages"> & {
-		id: "alibaba/qwen-3-235b";
-		provider: "vercel-ai-gateway";
-	};
 	"alibaba/qwen-3-30b": Model<"anthropic-messages"> & {
 		id: "alibaba/qwen-3-30b";
 		provider: "vercel-ai-gateway";
 	};
 	"alibaba/qwen-3-32b": Model<"anthropic-messages"> & {
 		id: "alibaba/qwen-3-32b";
-		provider: "vercel-ai-gateway";
-	};
-	"alibaba/qwen3-coder": Model<"anthropic-messages"> & {
-		id: "alibaba/qwen3-coder";
 		provider: "vercel-ai-gateway";
 	};
 	"alibaba/qwen3-coder-30b-a3b": Model<"anthropic-messages"> & {
@@ -33,16 +25,8 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "alibaba/qwen3-coder-next";
 		provider: "vercel-ai-gateway";
 	};
-	"alibaba/qwen3-max-thinking": Model<"anthropic-messages"> & {
-		id: "alibaba/qwen3-max-thinking";
-		provider: "vercel-ai-gateway";
-	};
 	"alibaba/qwen3-next-80b-a3b-instruct": Model<"anthropic-messages"> & {
 		id: "alibaba/qwen3-next-80b-a3b-instruct";
-		provider: "vercel-ai-gateway";
-	};
-	"alibaba/qwen3-next-80b-a3b-thinking": Model<"anthropic-messages"> & {
-		id: "alibaba/qwen3-next-80b-a3b-thinking";
 		provider: "vercel-ai-gateway";
 	};
 	"alibaba/qwen3-vl-instruct": Model<"anthropic-messages"> & {
@@ -59,6 +43,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"alibaba/qwen3.6-27b": Model<"anthropic-messages"> & {
 		id: "alibaba/qwen3.6-27b";
+		provider: "vercel-ai-gateway";
+	};
+	"alibaba/qwen3.6-35b-a3b": Model<"anthropic-messages"> & {
+		id: "alibaba/qwen3.6-35b-a3b";
 		provider: "vercel-ai-gateway";
 	};
 	"alibaba/qwen3.6-plus": Model<"anthropic-messages"> & {
@@ -105,6 +93,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "alibaba/qwen3.8-omni-flash";
 		provider: "vercel-ai-gateway";
 	};
+	"alibaba/qwen4-max": Model<"anthropic-messages"> & {
+		id: "alibaba/qwen4-max";
+		provider: "vercel-ai-gateway";
+	};
 	"amazon/nova-2-lite": Model<"anthropic-messages"> & {
 		id: "amazon/nova-2-lite";
 		provider: "vercel-ai-gateway";
@@ -135,6 +127,18 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"anthropic/claude-fable-5.1-batch": Model<"anthropic-messages"> & {
 		id: "anthropic/claude-fable-5.1-batch";
+		provider: "vercel-ai-gateway";
+	};
+	"anthropic/claude-fable-5.2": Model<"anthropic-messages"> & {
+		id: "anthropic/claude-fable-5.2";
+		provider: "vercel-ai-gateway";
+	};
+	"anthropic/claude-fable-5.2-batch": Model<"anthropic-messages"> & {
+		id: "anthropic/claude-fable-5.2-batch";
+		provider: "vercel-ai-gateway";
+	};
+	"anthropic/claude-fable-5.2-fast": Model<"anthropic-messages"> & {
+		id: "anthropic/claude-fable-5.2-fast";
 		provider: "vercel-ai-gateway";
 	};
 	"anthropic/claude-haiku-4.5": Model<"anthropic-messages"> & {
@@ -217,10 +221,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "anthropic/claude-sonnet-4.5";
 		provider: "vercel-ai-gateway";
 	};
-	"anthropic/claude-sonnet-4.5-batch": Model<"anthropic-messages"> & {
-		id: "anthropic/claude-sonnet-4.5-batch";
-		provider: "vercel-ai-gateway";
-	};
 	"anthropic/claude-sonnet-4.6": Model<"anthropic-messages"> & {
 		id: "anthropic/claude-sonnet-4.6";
 		provider: "vercel-ai-gateway";
@@ -243,18 +243,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"anthropic/claude-sonnet-5.5-batch": Model<"anthropic-messages"> & {
 		id: "anthropic/claude-sonnet-5.5-batch";
-		provider: "vercel-ai-gateway";
-	};
-	"arcee-ai/trinity-large-thinking": Model<"anthropic-messages"> & {
-		id: "arcee-ai/trinity-large-thinking";
-		provider: "vercel-ai-gateway";
-	};
-	"bytedance/seed-1.6": Model<"anthropic-messages"> & {
-		id: "bytedance/seed-1.6";
-		provider: "vercel-ai-gateway";
-	};
-	"bytedance/seed-1.8": Model<"anthropic-messages"> & {
-		id: "bytedance/seed-1.8";
 		provider: "vercel-ai-gateway";
 	};
 	"bytedance/seed-2.1-turbo": Model<"anthropic-messages"> & {
@@ -317,6 +305,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "deepseek/deepseek-v4.1-flash-1017-fast";
 		provider: "vercel-ai-gateway";
 	};
+	"deepseek/deepseek-v4.1-flash-1017-ultrafast": Model<"anthropic-messages"> & {
+		id: "deepseek/deepseek-v4.1-flash-1017-ultrafast";
+		provider: "vercel-ai-gateway";
+	};
 	"deepseek/deepseek-v4.1-flash-fast": Model<"anthropic-messages"> & {
 		id: "deepseek/deepseek-v4.1-flash-fast";
 		provider: "vercel-ai-gateway";
@@ -329,10 +321,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "google/gemini-2.5-flash";
 		provider: "vercel-ai-gateway";
 	};
-	"google/gemini-2.5-flash-batch": Model<"anthropic-messages"> & {
-		id: "google/gemini-2.5-flash-batch";
-		provider: "vercel-ai-gateway";
-	};
 	"google/gemini-2.5-flash-lite": Model<"anthropic-messages"> & {
 		id: "google/gemini-2.5-flash-lite";
 		provider: "vercel-ai-gateway";
@@ -343,10 +331,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"google/gemini-2.5-pro": Model<"anthropic-messages"> & {
 		id: "google/gemini-2.5-pro";
-		provider: "vercel-ai-gateway";
-	};
-	"google/gemini-2.5-pro-batch": Model<"anthropic-messages"> & {
-		id: "google/gemini-2.5-pro-batch";
 		provider: "vercel-ai-gateway";
 	};
 	"google/gemini-3-flash": Model<"anthropic-messages"> & {
@@ -377,10 +361,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "google/gemini-3.5-flash";
 		provider: "vercel-ai-gateway";
 	};
-	"google/gemini-3.5-flash-batch": Model<"anthropic-messages"> & {
-		id: "google/gemini-3.5-flash-batch";
-		provider: "vercel-ai-gateway";
-	};
 	"google/gemini-3.5-flash-lite": Model<"anthropic-messages"> & {
 		id: "google/gemini-3.5-flash-lite";
 		provider: "vercel-ai-gateway";
@@ -401,16 +381,28 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "google/gemini-3.7-flash";
 		provider: "vercel-ai-gateway";
 	};
-	"google/gemini-3.7-flash-batch": Model<"anthropic-messages"> & {
-		id: "google/gemini-3.7-flash-batch";
-		provider: "vercel-ai-gateway";
-	};
 	"google/gemini-3.8-flash": Model<"anthropic-messages"> & {
 		id: "google/gemini-3.8-flash";
 		provider: "vercel-ai-gateway";
 	};
 	"google/gemini-4-argon": Model<"anthropic-messages"> & {
 		id: "google/gemini-4-argon";
+		provider: "vercel-ai-gateway";
+	};
+	"google/gemini-4-carbon": Model<"anthropic-messages"> & {
+		id: "google/gemini-4-carbon";
+		provider: "vercel-ai-gateway";
+	};
+	"google/gemini-4-hydrogen": Model<"anthropic-messages"> & {
+		id: "google/gemini-4-hydrogen";
+		provider: "vercel-ai-gateway";
+	};
+	"google/gemini-4-neon": Model<"anthropic-messages"> & {
+		id: "google/gemini-4-neon";
+		provider: "vercel-ai-gateway";
+	};
+	"google/gemini-4-neon-fast": Model<"anthropic-messages"> & {
+		id: "google/gemini-4-neon-fast";
 		provider: "vercel-ai-gateway";
 	};
 	"google/gemma-4-26b-a4b-it": Model<"anthropic-messages"> & {
@@ -421,16 +413,12 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "google/gemma-4-31b-it";
 		provider: "vercel-ai-gateway";
 	};
-	"inception/mercury-2": Model<"anthropic-messages"> & {
-		id: "inception/mercury-2";
+	"humansand/ampersand-v0.1": Model<"anthropic-messages"> & {
+		id: "humansand/ampersand-v0.1";
 		provider: "vercel-ai-gateway";
 	};
-	"inception/mercury-2.5": Model<"anthropic-messages"> & {
-		id: "inception/mercury-2.5";
-		provider: "vercel-ai-gateway";
-	};
-	"inception/mercury-coder-small": Model<"anthropic-messages"> & {
-		id: "inception/mercury-coder-small";
+	"inception/mercury-3": Model<"anthropic-messages"> & {
+		id: "inception/mercury-3";
 		provider: "vercel-ai-gateway";
 	};
 	"inclusionai/ling-3.0-flash": Model<"anthropic-messages"> & {
@@ -453,6 +441,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "inclusionai/ling-3.1-flash";
 		provider: "vercel-ai-gateway";
 	};
+	"inclusionai/ling-3.1-flash-1019": Model<"anthropic-messages"> & {
+		id: "inclusionai/ling-3.1-flash-1019";
+		provider: "vercel-ai-gateway";
+	};
 	"interfaze/interfaze-beta": Model<"anthropic-messages"> & {
 		id: "interfaze/interfaze-beta";
 		provider: "vercel-ai-gateway";
@@ -461,8 +453,8 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "liquid/lfm2.5-24b-a2b";
 		provider: "vercel-ai-gateway";
 	};
-	"meituan/longcat-2.5-preview": Model<"anthropic-messages"> & {
-		id: "meituan/longcat-2.5-preview";
+	"meituan/longcat-2.5": Model<"anthropic-messages"> & {
+		id: "meituan/longcat-2.5";
 		provider: "vercel-ai-gateway";
 	};
 	"meta/llama-3.1-70b": Model<"anthropic-messages"> & {
@@ -483,6 +475,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"meta/llama-4-scout": Model<"anthropic-messages"> & {
 		id: "meta/llama-4-scout";
+		provider: "vercel-ai-gateway";
+	};
+	"meta/muse-ember": Model<"anthropic-messages"> & {
+		id: "meta/muse-ember";
 		provider: "vercel-ai-gateway";
 	};
 	"meta/muse-glimmer-30b": Model<"anthropic-messages"> & {
@@ -517,36 +513,24 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "meta/muse-wonder-1.0";
 		provider: "vercel-ai-gateway";
 	};
-	"minimax/minimax-m2": Model<"anthropic-messages"> & {
-		id: "minimax/minimax-m2";
-		provider: "vercel-ai-gateway";
-	};
 	"minimax/minimax-m2.1": Model<"anthropic-messages"> & {
 		id: "minimax/minimax-m2.1";
-		provider: "vercel-ai-gateway";
-	};
-	"minimax/minimax-m2.1-lightning": Model<"anthropic-messages"> & {
-		id: "minimax/minimax-m2.1-lightning";
 		provider: "vercel-ai-gateway";
 	};
 	"minimax/minimax-m2.5": Model<"anthropic-messages"> & {
 		id: "minimax/minimax-m2.5";
 		provider: "vercel-ai-gateway";
 	};
-	"minimax/minimax-m2.5-highspeed": Model<"anthropic-messages"> & {
-		id: "minimax/minimax-m2.5-highspeed";
-		provider: "vercel-ai-gateway";
-	};
 	"minimax/minimax-m2.7": Model<"anthropic-messages"> & {
 		id: "minimax/minimax-m2.7";
 		provider: "vercel-ai-gateway";
 	};
-	"minimax/minimax-m2.7-highspeed": Model<"anthropic-messages"> & {
-		id: "minimax/minimax-m2.7-highspeed";
-		provider: "vercel-ai-gateway";
-	};
 	"minimax/minimax-m3": Model<"anthropic-messages"> & {
 		id: "minimax/minimax-m3";
+		provider: "vercel-ai-gateway";
+	};
+	"minimax/minimax-m3.1-flash": Model<"anthropic-messages"> & {
+		id: "minimax/minimax-m3.1-flash";
 		provider: "vercel-ai-gateway";
 	};
 	"mistral/codestral": Model<"anthropic-messages"> & {
@@ -617,8 +601,12 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "moonshotai/kimi-k3-fast";
 		provider: "vercel-ai-gateway";
 	};
-	"nvidia/nemotron-3-nano-30b-a3b": Model<"anthropic-messages"> & {
-		id: "nvidia/nemotron-3-nano-30b-a3b";
+	"moonshotai/kimi-k3.1-pro": Model<"anthropic-messages"> & {
+		id: "moonshotai/kimi-k3.1-pro";
+		provider: "vercel-ai-gateway";
+	};
+	"moonshotai/kimi-k3.1-pro-highspeed": Model<"anthropic-messages"> & {
+		id: "moonshotai/kimi-k3.1-pro-highspeed";
 		provider: "vercel-ai-gateway";
 	};
 	"nvidia/nemotron-3-super-120b-a12b": Model<"anthropic-messages"> & {
@@ -649,14 +637,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "nvidia/nemotron-nano-9b-v2";
 		provider: "vercel-ai-gateway";
 	};
-	"openai/gpt-3.5-turbo": Model<"anthropic-messages"> & {
-		id: "openai/gpt-3.5-turbo";
-		provider: "vercel-ai-gateway";
-	};
-	"openai/gpt-4-turbo": Model<"anthropic-messages"> & {
-		id: "openai/gpt-4-turbo";
-		provider: "vercel-ai-gateway";
-	};
 	"openai/gpt-4.1": Model<"anthropic-messages"> & {
 		id: "openai/gpt-4.1";
 		provider: "vercel-ai-gateway";
@@ -683,14 +663,6 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"openai/gpt-4.1-nano": Model<"anthropic-messages"> & {
 		id: "openai/gpt-4.1-nano";
-		provider: "vercel-ai-gateway";
-	};
-	"openai/gpt-4.1-nano-batch": Model<"anthropic-messages"> & {
-		id: "openai/gpt-4.1-nano-batch";
-		provider: "vercel-ai-gateway";
-	};
-	"openai/gpt-4.1-nano-fast": Model<"anthropic-messages"> & {
-		id: "openai/gpt-4.1-nano-fast";
 		provider: "vercel-ai-gateway";
 	};
 	"openai/gpt-4o": Model<"anthropic-messages"> & {
@@ -949,6 +921,30 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "openai/gpt-6.1-sol-fast";
 		provider: "vercel-ai-gateway";
 	};
+	"openai/gpt-6.1-terra": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.1-terra";
+		provider: "vercel-ai-gateway";
+	};
+	"openai/gpt-6.1-terra-fast": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.1-terra-fast";
+		provider: "vercel-ai-gateway";
+	};
+	"openai/gpt-6.2-astra": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.2-astra";
+		provider: "vercel-ai-gateway";
+	};
+	"openai/gpt-6.2-astra-fast": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.2-astra-fast";
+		provider: "vercel-ai-gateway";
+	};
+	"openai/gpt-6.2-sol": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.2-sol";
+		provider: "vercel-ai-gateway";
+	};
+	"openai/gpt-6.2-sol-fast": Model<"anthropic-messages"> & {
+		id: "openai/gpt-6.2-sol-fast";
+		provider: "vercel-ai-gateway";
+	};
 	"openai/gpt-oss-120b": Model<"anthropic-messages"> & {
 		id: "openai/gpt-oss-120b";
 		provider: "vercel-ai-gateway";
@@ -989,16 +985,12 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "openai/o4-mini";
 		provider: "vercel-ai-gateway";
 	};
-	"openai/o4-mini-fast": Model<"anthropic-messages"> & {
-		id: "openai/o4-mini-fast";
+	"paperinstruments/ultramarine-1-flash": Model<"anthropic-messages"> & {
+		id: "paperinstruments/ultramarine-1-flash";
 		provider: "vercel-ai-gateway";
 	};
-	"poolside/laguna-s-2.1": Model<"anthropic-messages"> & {
-		id: "poolside/laguna-s-2.1";
-		provider: "vercel-ai-gateway";
-	};
-	"poolside/laguna-s-2.1-free": Model<"anthropic-messages"> & {
-		id: "poolside/laguna-s-2.1-free";
+	"particle/particle-1": Model<"anthropic-messages"> & {
+		id: "particle/particle-1";
 		provider: "vercel-ai-gateway";
 	};
 	"quiverai/arrow-2": Model<"anthropic-messages"> & {
@@ -1007,6 +999,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"quiverai/arrow-2-telos": Model<"anthropic-messages"> & {
 		id: "quiverai/arrow-2-telos";
+		provider: "vercel-ai-gateway";
+	};
+	"recursive/flint-v1.0": Model<"anthropic-messages"> & {
+		id: "recursive/flint-v1.0";
 		provider: "vercel-ai-gateway";
 	};
 	"reflection/beam": Model<"anthropic-messages"> & {
@@ -1033,12 +1029,8 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "sakana/namazu";
 		provider: "vercel-ai-gateway";
 	};
-	"spacexai/grok-4.1-fast-non-reasoning": Model<"anthropic-messages"> & {
-		id: "spacexai/grok-4.1-fast-non-reasoning";
-		provider: "vercel-ai-gateway";
-	};
-	"spacexai/grok-4.1-fast-reasoning": Model<"anthropic-messages"> & {
-		id: "spacexai/grok-4.1-fast-reasoning";
+	"scaledown/toolcall": Model<"anthropic-messages"> & {
+		id: "scaledown/toolcall";
 		provider: "vercel-ai-gateway";
 	};
 	"spacexai/grok-4.20-multi-agent": Model<"anthropic-messages"> & {
@@ -1097,12 +1089,8 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "spacexai/grok-4.7";
 		provider: "vercel-ai-gateway";
 	};
-	"spacexai/grok-build-0.1": Model<"anthropic-messages"> & {
-		id: "spacexai/grok-build-0.1";
-		provider: "vercel-ai-gateway";
-	};
-	"stealth/cat-jam": Model<"anthropic-messages"> & {
-		id: "stealth/cat-jam";
+	"spacexai/grok-voice-3.0": Model<"anthropic-messages"> & {
+		id: "spacexai/grok-voice-3.0";
 		provider: "vercel-ai-gateway";
 	};
 	"stealth/glyph-cluster": Model<"anthropic-messages"> & {
@@ -1113,12 +1101,24 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "stepfun/step-3.7-flash";
 		provider: "vercel-ai-gateway";
 	};
+	"stepfun/step-5": Model<"anthropic-messages"> & {
+		id: "stepfun/step-5";
+		provider: "vercel-ai-gateway";
+	};
 	"stepfun/step-5-preview": Model<"anthropic-messages"> & {
 		id: "stepfun/step-5-preview";
 		provider: "vercel-ai-gateway";
 	};
 	"tencent/hy3": Model<"anthropic-messages"> & {
 		id: "tencent/hy3";
+		provider: "vercel-ai-gateway";
+	};
+	"tencent/hy4": Model<"anthropic-messages"> & {
+		id: "tencent/hy4";
+		provider: "vercel-ai-gateway";
+	};
+	"tencent/hy4-flash": Model<"anthropic-messages"> & {
+		id: "tencent/hy4-flash";
 		provider: "vercel-ai-gateway";
 	};
 	"tencent/hy4-preview": Model<"anthropic-messages"> & {
@@ -1129,16 +1129,16 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 		id: "thinkingmachines/inkling";
 		provider: "vercel-ai-gateway";
 	};
+	"thinkingmachines/inkling-2-mini": Model<"anthropic-messages"> & {
+		id: "thinkingmachines/inkling-2-mini";
+		provider: "vercel-ai-gateway";
+	};
+	"thinkingmachines/inkling-2-small": Model<"anthropic-messages"> & {
+		id: "thinkingmachines/inkling-2-small";
+		provider: "vercel-ai-gateway";
+	};
 	"thinkingmachines/inkling-small": Model<"anthropic-messages"> & {
 		id: "thinkingmachines/inkling-small";
-		provider: "vercel-ai-gateway";
-	};
-	"xiaomi/mimo-v2.5": Model<"anthropic-messages"> & {
-		id: "xiaomi/mimo-v2.5";
-		provider: "vercel-ai-gateway";
-	};
-	"xiaomi/mimo-v2.5-pro": Model<"anthropic-messages"> & {
-		id: "xiaomi/mimo-v2.5-pro";
 		provider: "vercel-ai-gateway";
 	};
 	"xiaomi/mimo-v2.6-flash": Model<"anthropic-messages"> & {
@@ -1215,6 +1215,10 @@ export const VERCEL_AI_GATEWAY_MODELS = values as {
 	};
 	"zai/glm-5.3-flashx": Model<"anthropic-messages"> & {
 		id: "zai/glm-5.3-flashx";
+		provider: "vercel-ai-gateway";
+	};
+	"zai/glm-5.3-flashx-legal": Model<"anthropic-messages"> & {
+		id: "zai/glm-5.3-flashx-legal";
 		provider: "vercel-ai-gateway";
 	};
 	"zai/glm-5v-turbo": Model<"anthropic-messages"> & {

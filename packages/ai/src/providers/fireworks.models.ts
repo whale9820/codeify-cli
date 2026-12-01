@@ -9,6 +9,10 @@ export const FIREWORKS_MODELS = values as {
 		id: "accounts/fireworks/models/deepseek-v4p1-flash";
 		provider: "fireworks";
 	};
+	"accounts/fireworks/models/deepseek-v4p1-flash-1017": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/deepseek-v4p1-flash-1017";
+		provider: "fireworks";
+	};
 	"accounts/fireworks/models/ember-1": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/models/ember-1";
 		provider: "fireworks";
@@ -21,20 +25,32 @@ export const FIREWORKS_MODELS = values as {
 		id: "accounts/fireworks/models/glm-5p3-flash";
 		provider: "fireworks";
 	};
-	"accounts/fireworks/models/gpt-oss-120b": Model<"anthropic-messages"> & {
-		id: "accounts/fireworks/models/gpt-oss-120b";
+	"accounts/fireworks/models/hy4-flash": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/hy4-flash";
 		provider: "fireworks";
 	};
-	"accounts/fireworks/models/inkling": Model<"anthropic-messages"> & {
-		id: "accounts/fireworks/models/inkling";
+	"accounts/fireworks/models/inkling-2-mini": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/inkling-2-mini";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/models/inkling-2-small": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/inkling-2-small";
 		provider: "fireworks";
 	};
 	"accounts/fireworks/models/kimi-k3": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/models/kimi-k3";
 		provider: "fireworks";
 	};
+	"accounts/fireworks/models/kimi-k3p1-pro": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/kimi-k3p1-pro";
+		provider: "fireworks";
+	};
 	"accounts/fireworks/models/minimax-m3": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/models/minimax-m3";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/models/minimax-m3p1-flash": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/minimax-m3p1-flash";
 		provider: "fireworks";
 	};
 	"accounts/fireworks/models/muse-spark-open": Model<"anthropic-messages"> & {
@@ -57,12 +73,60 @@ export const FIREWORKS_MODELS = values as {
 		id: "accounts/fireworks/models/qwen3p8-max";
 		provider: "fireworks";
 	};
+	"accounts/fireworks/models/qwen4-max": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/qwen4-max";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/models/ultramarine-1-flash-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/models/ultramarine-1-flash-us";
+		provider: "fireworks";
+	};
 	"accounts/fireworks/routers/deepseek-flash-latest": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/routers/deepseek-flash-latest";
 		provider: "fireworks";
 	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-1017-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-spot": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-spot";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/deepseek-v4p1-flash-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/deepseek-v4p1-flash-us";
+		provider: "fireworks";
+	};
 	"accounts/fireworks/routers/glm-5p3-fast": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/routers/glm-5p3-fast";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/glm-5p3-flash-flex": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/glm-5p3-flash-flex";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/glm-5p3-flex": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/glm-5p3-flex";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/glm-5p3-spot": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/glm-5p3-spot";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/glm-5p3-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/glm-5p3-us";
 		provider: "fireworks";
 	};
 	"accounts/fireworks/routers/glm-fast-latest": Model<"anthropic-messages"> & {
@@ -83,6 +147,18 @@ export const FIREWORKS_MODELS = values as {
 	};
 	"accounts/fireworks/routers/kimi-k3-fast": Model<"anthropic-messages"> & {
 		id: "accounts/fireworks/routers/kimi-k3-fast";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/kimi-k3-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/kimi-k3-us";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/kimi-k3p1-pro-ultrafast": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast";
+		provider: "fireworks";
+	};
+	"accounts/fireworks/routers/kimi-k3p1-pro-us": Model<"anthropic-messages"> & {
+		id: "accounts/fireworks/routers/kimi-k3p1-pro-us";
 		provider: "fireworks";
 	};
 	"accounts/fireworks/routers/kimi-latest": Model<"anthropic-messages"> & {

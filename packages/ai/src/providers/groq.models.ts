@@ -25,10 +25,6 @@ export const GROQ_MODELS = values as {
 		id: "openai/gpt-oss-safeguard-20b";
 		provider: "groq";
 	};
-	"qwen/qwen3.6-27b": Model<"openai-completions"> & {
-		id: "qwen/qwen3.6-27b";
-		provider: "groq";
-	};
 	"qwen/qwen3.8-27b": Model<"openai-completions"> & {
 		id: "qwen/qwen3.8-27b";
 		provider: "groq";

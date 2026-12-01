@@ -5,14 +5,6 @@ import values from "./data/openai.json" with { type: "json" };
 import type { Model } from "../types.ts";
 
 export const OPENAI_MODELS = values as {
-	"gpt-4": Model<"openai-responses"> & {
-		id: "gpt-4";
-		provider: "openai";
-	};
-	"gpt-4-turbo": Model<"openai-responses"> & {
-		id: "gpt-4-turbo";
-		provider: "openai";
-	};
 	"gpt-4.1": Model<"openai-responses"> & {
 		id: "gpt-4.1";
 		provider: "openai";
@@ -21,16 +13,8 @@ export const OPENAI_MODELS = values as {
 		id: "gpt-4.1-mini";
 		provider: "openai";
 	};
-	"gpt-4.1-nano": Model<"openai-responses"> & {
-		id: "gpt-4.1-nano";
-		provider: "openai";
-	};
 	"gpt-4o": Model<"openai-responses"> & {
 		id: "gpt-4o";
-		provider: "openai";
-	};
-	"gpt-4o-2024-05-13": Model<"openai-responses"> & {
-		id: "gpt-4o-2024-05-13";
 		provider: "openai";
 	};
 	"gpt-4o-2024-08-06": Model<"openai-responses"> & {
@@ -73,24 +57,12 @@ export const OPENAI_MODELS = values as {
 		id: "gpt-5.2";
 		provider: "openai";
 	};
-	"gpt-5.2-chat-latest": Model<"openai-responses"> & {
-		id: "gpt-5.2-chat-latest";
-		provider: "openai";
-	};
 	"gpt-5.2-pro": Model<"openai-responses"> & {
 		id: "gpt-5.2-pro";
 		provider: "openai";
 	};
-	"gpt-5.3-chat-latest": Model<"openai-responses"> & {
-		id: "gpt-5.3-chat-latest";
-		provider: "openai";
-	};
 	"gpt-5.3-codex": Model<"openai-responses"> & {
 		id: "gpt-5.3-codex";
-		provider: "openai";
-	};
-	"gpt-5.3-codex-spark": Model<"openai-responses"> & {
-		id: "gpt-5.3-codex-spark";
 		provider: "openai";
 	};
 	"gpt-5.4": Model<"openai-responses"> & {
@@ -133,6 +105,10 @@ export const OPENAI_MODELS = values as {
 		id: "gpt-6-astra";
 		provider: "openai";
 	};
+	"gpt-6-astra-healthcare": Model<"openai-responses"> & {
+		id: "gpt-6-astra-healthcare";
+		provider: "openai";
+	};
 	"gpt-6-luna": Model<"openai-responses"> & {
 		id: "gpt-6-luna";
 		provider: "openai";
@@ -145,6 +121,30 @@ export const OPENAI_MODELS = values as {
 		id: "gpt-6.1-sol";
 		provider: "openai";
 	};
+	"gpt-6.1-sol-healthcare": Model<"openai-responses"> & {
+		id: "gpt-6.1-sol-healthcare";
+		provider: "openai";
+	};
+	"gpt-6.1-terra": Model<"openai-responses"> & {
+		id: "gpt-6.1-terra";
+		provider: "openai";
+	};
+	"gpt-6.2-astra": Model<"openai-responses"> & {
+		id: "gpt-6.2-astra";
+		provider: "openai";
+	};
+	"gpt-6.2-astra-healthcare": Model<"openai-responses"> & {
+		id: "gpt-6.2-astra-healthcare";
+		provider: "openai";
+	};
+	"gpt-6.2-sol": Model<"openai-responses"> & {
+		id: "gpt-6.2-sol";
+		provider: "openai";
+	};
+	"gpt-6.2-sol-healthcare": Model<"openai-responses"> & {
+		id: "gpt-6.2-sol-healthcare";
+		provider: "openai";
+	};
 	"gpt-daybreak-blue-latest": Model<"openai-responses"> & {
 		id: "gpt-daybreak-blue-latest";
 		provider: "openai";
@@ -153,32 +153,12 @@ export const OPENAI_MODELS = values as {
 		id: "gpt-daybreak-red-latest";
 		provider: "openai";
 	};
-	"gpt-realtime-2.1": Model<"openai-responses"> & {
-		id: "gpt-realtime-2.1";
-		provider: "openai";
-	};
-	"o1": Model<"openai-responses"> & {
-		id: "o1";
-		provider: "openai";
-	};
-	"o1-pro": Model<"openai-responses"> & {
-		id: "o1-pro";
-		provider: "openai";
-	};
 	"o3": Model<"openai-responses"> & {
 		id: "o3";
 		provider: "openai";
 	};
-	"o3-mini": Model<"openai-responses"> & {
-		id: "o3-mini";
-		provider: "openai";
-	};
 	"o3-pro": Model<"openai-responses"> & {
 		id: "o3-pro";
-		provider: "openai";
-	};
-	"o4-mini": Model<"openai-responses"> & {
-		id: "o4-mini";
 		provider: "openai";
 	};
 };
