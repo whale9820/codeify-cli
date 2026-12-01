@@ -121,6 +121,10 @@ for (const pkg of packageStates) {
 		continue;
 	}
 
-	run("npm", ["publish", "--access", "public", "--provenance", "--ignore-scripts"], { cwd: pkg.directory });
+	run(
+		"npm",
+		["publish", "--access", "public", ...(process.env.GITHUB_ACTIONS ? ["--provenance"] : []), "--ignore-scripts"],
+		{ cwd: pkg.directory },
+	);
 	console.log();
 }
