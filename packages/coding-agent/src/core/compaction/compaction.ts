@@ -125,12 +125,16 @@ function combineUsage(first: Usage, second: Usage): Usage {
 
 export interface CompactionSettings {
 	enabled: boolean;
+	/** Percentage of the model's context window at which compaction triggers. */
+	thresholdPercent: number;
+	/** Token budget for the compaction summary prompt and output. */
 	reserveTokens: number;
 	keepRecentTokens: number;
 }
 
 export const DEFAULT_COMPACTION_SETTINGS: CompactionSettings = {
 	enabled: true,
+	thresholdPercent: 80,
 	reserveTokens: 16384,
 	keepRecentTokens: 20000,
 };
@@ -230,11 +234,11 @@ export function estimateContextTokens(messages: AgentMessage[]): ContextUsageEst
 }
 
 /**
- * Check if compaction should trigger based on context usage.
+ * Check if compaction should trigger: context usage exceeds thresholdPercent of the context window.
  */
 export function shouldCompact(contextTokens: number, contextWindow: number, settings: CompactionSettings): boolean {
 	if (!settings.enabled) return false;
-	return contextTokens > contextWindow - settings.reserveTokens;
+	return contextTokens > (contextWindow * settings.thresholdPercent) / 100;
 }
 
 // ============================================================================

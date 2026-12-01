@@ -86,13 +86,15 @@ For VS Code, include `--wait` so Codeify resumes after the editor exits:
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `compaction.enabled` | boolean | `true` | Enable auto-compaction |
-| `compaction.reserveTokens` | number | `16384` | Tokens reserved for LLM response |
+| `compaction.thresholdPercent` | number | `80` | Auto-compact when context usage exceeds this percentage of the model's context window |
+| `compaction.reserveTokens` | number | `16384` | Token budget for generating the compaction summary |
 | `compaction.keepRecentTokens` | number | `20000` | Recent tokens to keep (not summarized) |
 
 ```json
 {
   "compaction": {
     "enabled": true,
+    "thresholdPercent": 80,
     "reserveTokens": 16384,
     "keepRecentTokens": 20000
   }
@@ -220,6 +222,7 @@ Arrays support glob patterns and exclusions. Use `!pattern` to exclude. Use `+pa
   "theme": "dark",
   "compaction": {
     "enabled": true,
+    "thresholdPercent": 80,
     "reserveTokens": 16384,
     "keepRecentTokens": 20000
   },
@@ -239,17 +242,17 @@ Project settings (`.codeify/settings.json`) override global settings. Nested obj
 // ~/.codeify/agent/settings.json (global)
 {
   "theme": "dark",
-  "compaction": { "enabled": true, "reserveTokens": 16384 }
+  "compaction": { "enabled": true, "thresholdPercent": 80 }
 }
 
 // .codeify/settings.json (project)
 {
-  "compaction": { "reserveTokens": 8192 }
+  "compaction": { "thresholdPercent": 70 }
 }
 
 // Result
 {
   "theme": "dark",
-  "compaction": { "enabled": true, "reserveTokens": 8192 }
+  "compaction": { "enabled": true, "thresholdPercent": 70 }
 }
 ```

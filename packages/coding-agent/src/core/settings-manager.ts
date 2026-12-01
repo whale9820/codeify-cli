@@ -9,7 +9,8 @@ import { DEFAULT_HTTP_IDLE_TIMEOUT_MS, parseHttpIdleTimeoutMs } from "./http-dis
 
 export interface CompactionSettings {
 	enabled?: boolean; // default: true
-	reserveTokens?: number; // default: 16384
+	thresholdPercent?: number; // default: 80 (auto-compact when context usage exceeds this percentage of the model's context window)
+	reserveTokens?: number; // default: 16384 (token budget for the compaction summary)
 	keepRecentTokens?: number; // default: 20000
 }
 
@@ -765,6 +766,10 @@ export class SettingsManager {
 		this.save();
 	}
 
+	getCompactionThresholdPercent(): number {
+		return this.settings.compaction?.thresholdPercent ?? 80;
+	}
+
 	getCompactionReserveTokens(): number {
 		return this.settings.compaction?.reserveTokens ?? 16384;
 	}
@@ -773,9 +778,15 @@ export class SettingsManager {
 		return this.settings.compaction?.keepRecentTokens ?? 20000;
 	}
 
-	getCompactionSettings(): { enabled: boolean; reserveTokens: number; keepRecentTokens: number } {
+	getCompactionSettings(): {
+		enabled: boolean;
+		thresholdPercent: number;
+		reserveTokens: number;
+		keepRecentTokens: number;
+	} {
 		return {
 			enabled: this.getCompactionEnabled(),
+			thresholdPercent: this.getCompactionThresholdPercent(),
 			reserveTokens: this.getCompactionReserveTokens(),
 			keepRecentTokens: this.getCompactionKeepRecentTokens(),
 		};

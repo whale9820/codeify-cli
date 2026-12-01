@@ -1927,8 +1927,9 @@ export class InteractiveMode {
 				}
 			}
 
-			// Queue input during compaction.
-			if (this.session.isCompacting) {
+			// Queue input during compaction while idle. Mid-run compaction keeps the run alive, so
+			// input falls through to the streaming path and is delivered through the agent queues.
+			if (this.session.isCompacting && !this.session.isStreaming) {
 				this.queueCompactionMessage(text, "steer");
 				return;
 			}
@@ -2242,7 +2243,7 @@ export class InteractiveMode {
 				break;
 
 			case "compaction_requested":
-				// Handled once the agent settles; compaction cannot run mid-turn.
+				// Manual compaction waits for the agent to settle; auto-compaction can run mid-turn.
 				break;
 
 			case "compaction_start": {
@@ -2927,8 +2928,8 @@ export class InteractiveMode {
 		const text = (this.editor.getExpandedText?.() ?? this.editor.getText()).trim();
 		if (!text) return;
 
-		// Queue input during compaction.
-		if (this.session.isCompacting) {
+		// Queue input during compaction while idle; mid-run compaction uses the streaming path below.
+		if (this.session.isCompacting && !this.session.isStreaming) {
 			this.queueCompactionMessage(text, "followUp");
 			return;
 		}

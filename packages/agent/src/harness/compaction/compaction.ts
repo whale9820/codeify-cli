@@ -152,7 +152,9 @@ function combineUsage(first: Usage, second: Usage): Usage {
 export interface CompactionSettings {
 	/** Enable automatic compaction decisions. */
 	enabled: boolean;
-	/** Tokens reserved for summary prompt and output. */
+	/** Percentage of the model's context window at which compaction triggers. */
+	thresholdPercent: number;
+	/** Token budget for the compaction summary prompt and output. */
 	reserveTokens: number;
 	/** Approximate recent-context tokens to keep after compaction. */
 	keepRecentTokens: number;
@@ -161,6 +163,7 @@ export interface CompactionSettings {
 /** Default compaction settings used by the harness. */
 export const DEFAULT_COMPACTION_SETTINGS: CompactionSettings = {
 	enabled: true,
+	thresholdPercent: 80,
 	reserveTokens: 16384,
 	keepRecentTokens: 20000,
 };
@@ -247,10 +250,10 @@ export function estimateContextTokens(messages: AgentMessage[]): ContextUsageEst
 	};
 }
 
-/** Return whether context usage exceeds the configured compaction threshold. */
+/** Return whether context usage exceeds thresholdPercent of the context window. */
 export function shouldCompact(contextTokens: number, contextWindow: number, settings: CompactionSettings): boolean {
 	if (!settings.enabled) return false;
-	return contextTokens > contextWindow - settings.reserveTokens;
+	return contextTokens > (contextWindow * settings.thresholdPercent) / 100;
 }
 
 const ESTIMATED_IMAGE_CHARS = 4800;

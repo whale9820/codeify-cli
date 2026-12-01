@@ -461,11 +461,14 @@ export class AgentSession {
 		this.agent.prepareNextTurnWithContext = async (turn, signal) => {
 			const previousSnapshot = await previousPrepareNextTurnWithContext?.(turn, signal);
 			const previousContext = previousSnapshot?.context ?? turn.context;
+			const compacted = await this._compactAfterToolCalls(turn, signal);
 
 			return {
 				...previousSnapshot,
 				context: {
 					...previousContext,
+					// The loop appends to context.messages itself, so hand it a copy of the compacted transcript.
+					...(compacted ? { messages: this.agent.state.messages.slice() } : {}),
 					systemPrompt: this._baseSystemPrompt,
 					tools: this.agent.state.tools.slice(),
 				},
@@ -473,6 +476,26 @@ export class AgentSession {
 				thinkingLevel: this.agent.state.thinkingLevel,
 			};
 		};
+	}
+
+	/**
+	 * Compact between tool batches when an assistant message that ended in tool calls pushed context past the
+	 * threshold, so the next provider request in the same run already uses the compacted context. Turns that end
+	 * without tool calls are checked on agent_end instead. Returns whether the agent transcript was replaced.
+	 */
+	private async _compactAfterToolCalls(turn: PrepareNextTurnContext, signal?: AbortSignal): Promise<boolean> {
+		if (turn.toolResults.length === 0 || signal?.aborted) return false;
+
+		const onAbort = () => this.abortCompaction();
+		signal?.addEventListener("abort", onAbort);
+		const messagesBefore = this.agent.state.messages;
+		try {
+			await this._checkCompaction(turn.message);
+		} finally {
+			signal?.removeEventListener("abort", onAbort);
+		}
+		// The state setter copies the array, so a replacement means compaction was applied.
+		return this.agent.state.messages !== messagesBefore;
 	}
 
 	// =========================================================================
@@ -1735,7 +1758,7 @@ export class AgentSession {
 
 	/**
 	 * Check if compaction is needed and run it.
-	 * Called after agent_end and before prompt submission.
+	 * Called after agent_end, between tool batches, and before prompt submission.
 	 *
 	 * Two cases:
 	 * 1. Overflow: LLM returned context overflow error, remove error message from agent state, compact, auto-retry

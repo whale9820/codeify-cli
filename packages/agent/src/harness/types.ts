@@ -811,6 +811,9 @@ export interface NavigateTreeResult {
 
 export interface CompactionSettings {
 	enabled: boolean;
+	/** Percentage of the model's context window at which compaction triggers. */
+	thresholdPercent: number;
+	/** Token budget for the compaction summary prompt and output. */
 	reserveTokens: number;
 	keepRecentTokens: number;
 }

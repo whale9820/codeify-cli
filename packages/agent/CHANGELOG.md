@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `shouldCompact` triggers at `thresholdPercent` (default `80`) of the context window; `CompactionSettings` gains `thresholdPercent` and `reserveTokens` only budgets summary generation.
+
 ## [0.83.64] - 2026-12-01
 
 ## [0.83.63] - 2026-12-01

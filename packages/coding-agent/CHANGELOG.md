@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Trigger auto-compaction at `compaction.thresholdPercent` (default `80`) of the model's context window instead of `contextWindow - reserveTokens`; `compaction.reserveTokens` now only budgets summary generation.
+- Run auto-compaction between tool batches: when a response ending in tool calls pushes context past the threshold, compaction runs before the next request in the same run instead of waiting for the run to end.
+
 ## [0.83.64] - 2026-12-01
 
 ## [0.83.63] - 2026-12-01

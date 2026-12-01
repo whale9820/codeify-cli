@@ -272,20 +272,23 @@ describe("estimateContextTokens", () => {
 });
 
 describe("shouldCompact", () => {
-	it("should return true when context exceeds threshold", () => {
+	it("should return true when context exceeds thresholdPercent of the context window", () => {
 		const settings: CompactionSettings = {
 			enabled: true,
+			thresholdPercent: 80,
 			reserveTokens: 10000,
 			keepRecentTokens: 20000,
 		};
 
-		expect(shouldCompact(95000, 100000, settings)).toBe(true);
-		expect(shouldCompact(89000, 100000, settings)).toBe(false);
+		expect(shouldCompact(800001, 1000000, settings)).toBe(true);
+		expect(shouldCompact(800000, 1000000, settings)).toBe(false);
+		expect(shouldCompact(79000, 100000, settings)).toBe(false);
 	});
 
 	it("should return false when disabled", () => {
 		const settings: CompactionSettings = {
 			enabled: false,
+			thresholdPercent: 80,
 			reserveTokens: 10000,
 			keepRecentTokens: 20000,
 		};
