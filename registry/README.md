@@ -1,11 +1,8 @@
 # ACP registry entry
 
-`codeify/` is the Codeify entry for the public [ACP agent registry](https://github.com/agentclientprotocol/registry), which JetBrains AI Assistant reads for its Agents list.
+`codeify/` is the Codeify entry for the public [ACP agent registry](https://github.com/agentclientprotocol/registry), which JetBrains AI Assistant reads for its Agents list. It installs the standalone binaries attached to each GitHub release.
 
-To submit or update it:
+To update it for a new release:
 
-1. Release Codeify so `codeify-coding-agent@<version>` (with `--acp`) is on npm.
-2. Set `version` and the `npx.package` version in `codeify/agent.json` to that release.
-3. Fork `agentclientprotocol/registry`, copy `codeify/` into the fork root, and validate:
-   `uv run --with jsonschema .github/workflows/build_registry.py`
-4. Open a pull request. The registry refreshes listed versions from npm hourly after the entry is merged.
+1. Run `node registry/update-agent.mjs <version>` after the release's GitHub assets are published. It rewrites the version, archive URLs, and SHA-256 checksums.
+2. Copy `codeify/` into a fork of `agentclientprotocol/registry` and open a pull request.

@@ -10,7 +10,7 @@ The client starts this command and talks to it over stdin and stdout. Do not run
 
 ## Install in JetBrains IDEs
 
-Open **Settings > Tools > AI Assistant > Agents**, find **Codeify**, and click **Install**. The IDE downloads the pinned npm package and runs `npx codeify-coding-agent@<version> --acp`. Node.js 22.19 or newer must be on the IDE's `PATH`.
+Open **Settings > Tools > AI Assistant > Agents**, find **Codeify**, and click **Install**. The IDE downloads the standalone Codeify binary for your platform from the GitHub release and runs it with `--acp`. Node.js is not required.
 
 To use a local or unreleased build instead, open the AI Chat tool window, click the three-dot menu, choose **Add Custom Agent**, and add Codeify to `~/.jetbrains/acp.json`. Use the full path from `which codeify`:
 
