@@ -197,6 +197,78 @@ describe("background_task tool", () => {
 		expect(ops.stop).toHaveBeenCalledWith("bg1");
 		await expect(run({ action: "output", id: "nope" })).rejects.toThrow(/Unknown/);
 	});
+
+	it("blocks 3 consecutive output calls on a running task and wears off after 1 minute", async () => {
+		vi.useFakeTimers();
+		try {
+			vi.setSystemTime(10_000);
+			const { ops, run } = setup();
+
+			expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("new");
+			await vi.advanceTimersByTimeAsync(4_000);
+			expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("new");
+			await vi.advanceTimersByTimeAsync(4_000);
+
+			await expect(run({ action: "output", id: "bg1", sinceLast: true })).rejects.toThrow(
+				"Stop continuously polling and naturally wait for the task to end.",
+			);
+			expect(ops.readNewOutput).toHaveBeenCalledTimes(2);
+
+			// Still blocked during the 1-minute cooldown, even after non-output actions.
+			await vi.advanceTimersByTimeAsync(30_000);
+			await run({ action: "list" });
+			await expect(run({ action: "output", id: "bg1" })).rejects.toThrow(
+				"Stop continuously polling and naturally wait for the task to end.",
+			);
+			expect(ops.readOutput).not.toHaveBeenCalled();
+
+			// Wears off after 1 minute from when the error started.
+			await vi.advanceTimersByTimeAsync(30_000);
+			expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("new");
+			expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("new");
+			await expect(run({ action: "output", id: "bg1", sinceLast: true })).rejects.toThrow(
+				"Stop continuously polling and naturally wait for the task to end.",
+			);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("resets consecutive output count on other actions, different task ids, or finished tasks", async () => {
+		const tasks: Record<string, BackgroundTask> = {
+			bg1: { id: "bg1", kind: "command", description: "one", status: "running", startedAt: 0 },
+			bg2: { id: "bg2", kind: "command", description: "two", status: "running", startedAt: 0 },
+		};
+		const ops = {
+			startCommand: vi.fn(() => tasks.bg1),
+			list: vi.fn(() => Object.values(tasks)),
+			get: vi.fn((id: string) => tasks[id]),
+			readOutput: vi.fn(() => ({ text: "out", droppedChars: 0 })),
+			readNewOutput: vi.fn(() => ({ text: "", droppedChars: 0 })),
+			stop: vi.fn(() => true),
+		};
+		const definition = createBackgroundTaskToolDefinition(ops);
+		const run = async (params: Parameters<typeof definition.execute>[1]) => {
+			const result = await definition.execute("call", params, undefined, undefined, { cwd: process.cwd() });
+			const block = result.content.find((item) => item.type === "text");
+			return block?.type === "text" ? block.text : "";
+		};
+
+		expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("(no new output)");
+		expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("(no new output)");
+		await run({ action: "list" });
+		expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("(no new output)");
+		expect(await run({ action: "output", id: "bg2", sinceLast: true })).toContain("(no new output)");
+		expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("(no new output)");
+
+		// 3 in a row triggers cooldown, then finishing the task lifts it immediately.
+		expect(await run({ action: "output", id: "bg1", sinceLast: true })).toContain("(no new output)");
+		await expect(run({ action: "output", id: "bg1", sinceLast: true })).rejects.toThrow(
+			"Stop continuously polling and naturally wait for the task to end.",
+		);
+		tasks.bg1 = { ...tasks.bg1, status: "completed", endedAt: 100 };
+		expect(await run({ action: "output", id: "bg1" })).toContain("out");
+	});
 });
 
 describe("BackgroundTaskManager.adopt", () => {

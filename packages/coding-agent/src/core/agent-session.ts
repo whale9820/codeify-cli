@@ -86,7 +86,7 @@ import { createSyntheticSourceInfo, type SourceInfo } from "./source-info.ts";
 import { SshManager } from "./ssh-manager.ts";
 import { type BuildSystemPromptOptions, buildSystemPrompt } from "./system-prompt.ts";
 import { hasTextToolCall } from "./text-tool-call.ts";
-import { createBackgroundTaskToolDefinition } from "./tools/background-task.ts";
+import { BackgroundOutputPollGuard, createBackgroundTaskToolDefinition } from "./tools/background-task.ts";
 import { type BashBackgroundHost, type BashOperations, createLocalBashOperations } from "./tools/bash.ts";
 import { createBrowserToolDefinition } from "./tools/browser.ts";
 import { BrowserBridge } from "./tools/browser-bridge.ts";
@@ -334,6 +334,7 @@ export class AgentSession {
 		(task) => this._reportBackgroundTask(task),
 		() => this._emit({ type: "background_tasks_updated" }),
 	);
+	private _backgroundTaskOutputPollGuard = new BackgroundOutputPollGuard();
 
 	// Branch summarization state
 	private _branchSummaryAbortController: AbortController | undefined = undefined;
@@ -550,6 +551,9 @@ export class AgentSession {
 
 	/** Internal handler for agent events - shared by subscribe and reconnect */
 	private _handleAgentEvent = async (event: AgentEvent): Promise<void> => {
+		if (event.type === "tool_execution_end" && event.toolName !== "background_task" && !event.isError) {
+			this._backgroundTaskOutputPollGuard.resetConsecutive();
+		}
 		// When a user message starts, check if it's from either queue and remove it BEFORE emitting
 		// This ensures the UI sees the updated queue state
 		if (event.type === "message_start" && event.message.role === "user") {
@@ -2179,34 +2183,37 @@ export class AgentSession {
 				},
 			});
 			const bashOperations = createLocalBashOperations({ shellPath });
-			baseToolDefinitions.background_task = createBackgroundTaskToolDefinition({
-				startCommand: (command, description, timeout) =>
-					this._backgroundTasks.start({
-						kind: "command",
-						description,
-						run: async ({ signal, append }) => {
-							const prefixed = shellCommandPrefix ? `${shellCommandPrefix}\n${command}` : command;
-							return bashOperations.exec(prefixed, this._cwd, {
-								onData: (data) => append(data.toString("utf-8")),
-								signal,
-								timeout,
-							});
-						},
-					}),
-				startAgent: delegate
-					? (model, task, allowedTools, description) =>
-							delegate!.startTask(
-								{ action: "run", model, task, allowedTools },
-								{ cwd: this._cwd, model: this.model },
-								description,
-							)
-					: undefined,
-				list: () => this._backgroundTasks.list(),
-				get: (id) => this._backgroundTasks.get(id),
-				readOutput: (id) => this._backgroundTasks.readOutput(id),
-				readNewOutput: (id) => this._backgroundTasks.readNewOutput(id),
-				stop: (id) => this._backgroundTasks.stop(id),
-			});
+			baseToolDefinitions.background_task = createBackgroundTaskToolDefinition(
+				{
+					startCommand: (command, description, timeout) =>
+						this._backgroundTasks.start({
+							kind: "command",
+							description,
+							run: async ({ signal, append }) => {
+								const prefixed = shellCommandPrefix ? `${shellCommandPrefix}\n${command}` : command;
+								return bashOperations.exec(prefixed, this._cwd, {
+									onData: (data) => append(data.toString("utf-8")),
+									signal,
+									timeout,
+								});
+							},
+						}),
+					startAgent: delegate
+						? (model, task, allowedTools, description) =>
+								delegate!.startTask(
+									{ action: "run", model, task, allowedTools },
+									{ cwd: this._cwd, model: this.model },
+									description,
+								)
+						: undefined,
+					list: () => this._backgroundTasks.list(),
+					get: (id) => this._backgroundTasks.get(id),
+					readOutput: (id) => this._backgroundTasks.readOutput(id),
+					readNewOutput: (id) => this._backgroundTasks.readNewOutput(id),
+					stop: (id) => this._backgroundTasks.stop(id),
+				},
+				{ pollGuard: this._backgroundTaskOutputPollGuard },
+			);
 			baseToolDefinitions.update_goal = createUpdateGoalToolDefinition({
 				getGoal: () => this._goal,
 				completeGoal: (summary) => this.completeGoal(summary),

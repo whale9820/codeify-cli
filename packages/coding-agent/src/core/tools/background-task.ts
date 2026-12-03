@@ -60,13 +60,63 @@ export interface BackgroundTaskOperations {
 	stop: (id: string) => boolean;
 }
 
+const POLL_CONSECUTIVE_LIMIT = 3;
+const POLL_COOLDOWN_MS = 60_000;
+export const BACKGROUND_POLL_ERROR = "Stop continuously polling and naturally wait for the task to end.";
+
+/** Tracks consecutive `background_task` output reads and temporarily blocks rapid polling. */
+export class BackgroundOutputPollGuard {
+	private lastTaskId: string | undefined;
+	private consecutiveCount = 0;
+	private blockedUntil = new Map<string, number>();
+
+	/** Reset the consecutive-output streak when another tool or non-output action runs. */
+	resetConsecutive(): void {
+		this.lastTaskId = undefined;
+		this.consecutiveCount = 0;
+	}
+
+	/** Enforce the consecutive output polling limit and 1-minute cooldown for a running task. */
+	checkAndRecord(task: BackgroundTask, now = Date.now()): void {
+		if (task.status !== "running") {
+			this.blockedUntil.delete(task.id);
+			if (this.lastTaskId === task.id) {
+				this.resetConsecutive();
+			}
+			return;
+		}
+		const until = this.blockedUntil.get(task.id);
+		if (until !== undefined) {
+			if (now < until) {
+				throw new Error(BACKGROUND_POLL_ERROR);
+			}
+			this.blockedUntil.delete(task.id);
+		}
+		this.consecutiveCount = this.lastTaskId === task.id ? this.consecutiveCount + 1 : 1;
+		this.lastTaskId = task.id;
+		if (this.consecutiveCount >= POLL_CONSECUTIVE_LIMIT) {
+			this.blockedUntil.set(task.id, now + POLL_COOLDOWN_MS);
+			this.resetConsecutive();
+			throw new Error(BACKGROUND_POLL_ERROR);
+		}
+	}
+}
+
+export interface BackgroundTaskToolOptions {
+	pollGuard?: BackgroundOutputPollGuard;
+	now?: () => number;
+}
+
 function text(value: string, details: BackgroundTaskToolDetails): AgentToolResult<BackgroundTaskToolDetails> {
 	return { content: [{ type: "text", text: value }], details };
 }
 
 export function createBackgroundTaskToolDefinition(
 	ops: BackgroundTaskOperations,
+	options?: BackgroundTaskToolOptions,
 ): ToolDefinition<typeof backgroundTaskSchema, BackgroundTaskToolDetails> {
+	const pollGuard = options?.pollGuard ?? new BackgroundOutputPollGuard();
+	const now = options?.now ?? Date.now;
 	return defineTool({
 		name: "background_task",
 		label: "Background task",
@@ -90,6 +140,9 @@ export function createBackgroundTaskToolDefinition(
 		parameters: backgroundTaskSchema,
 		executionMode: "parallel",
 		async execute(_toolCallId, params): Promise<AgentToolResult<BackgroundTaskToolDetails>> {
+			if (params.action !== "output") {
+				pollGuard.resetConsecutive();
+			}
 			switch (params.action) {
 				case "start": {
 					const command = params.command?.trim();
@@ -128,8 +181,11 @@ export function createBackgroundTaskToolDefinition(
 				case "output": {
 					if (!params.id) throw new Error("output requires an id.");
 					const task = ops.get(params.id);
+					if (!task) throw new Error(`Unknown background task: ${params.id}`);
+					// Check before readNewOutput so blocked polls do not advance the task's read cursor.
+					pollGuard.checkAndRecord(task, now());
 					const output = params.sinceLast ? ops.readNewOutput(params.id) : ops.readOutput(params.id);
-					if (!task || !output) throw new Error(`Unknown background task: ${params.id}`);
+					if (!output) throw new Error(`Unknown background task: ${params.id}`);
 					let body = output.text;
 					if (params.filter) {
 						let pattern: RegExp;

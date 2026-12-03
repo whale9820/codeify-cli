@@ -210,4 +210,59 @@ describe("background_task integration", () => {
 		expect(harness.session.getBackgroundTasks()[0]?.status).toBe("completed");
 		expect(harness.eventsOfType("background_tasks_updated").length).toBeGreaterThanOrEqual(2);
 	});
+
+	it("errors on 3 consecutive background_task output calls and resets when another tool succeeds", async () => {
+		const harness = await createHarness({ initialActiveToolNames: ["background_task", "bash"] });
+		harnesses.push(harness);
+		harness.setResponses([
+			fauxAssistantMessage(
+				[
+					fauxToolCall("background_task", {
+						action: "start",
+						command: "while [ ! -f release ]; do sleep 0.01; done; echo bg-done",
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			// Two output calls + one successful bash call + two output calls -> all succeed.
+			fauxAssistantMessage([fauxToolCall("background_task", { action: "output", id: "bg1", sinceLast: true })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage([fauxToolCall("background_task", { action: "output", id: "bg1", sinceLast: true })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage([fauxToolCall("bash", { command: "echo work" })], { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxToolCall("background_task", { action: "output", id: "bg1", sinceLast: true })], {
+				stopReason: "toolUse",
+			}),
+			fauxAssistantMessage([fauxToolCall("background_task", { action: "output", id: "bg1", sinceLast: true })], {
+				stopReason: "toolUse",
+			}),
+			// 3rd consecutive output call -> blocked with polling error.
+			fauxAssistantMessage([fauxToolCall("background_task", { action: "output", id: "bg1", sinceLast: true })], {
+				stopReason: "toolUse",
+			}),
+			() => {
+				writeFileSync(join(harness.tempDir, "release"), "");
+				return fauxAssistantMessage("Waiting for completion.");
+			},
+			fauxAssistantMessage("Done."),
+		]);
+
+		await harness.session.prompt("poll output and then wait");
+
+		const outputResults = harness.session.messages.filter(
+			(message) => message.role === "toolResult" && message.toolName === "background_task",
+		);
+		// 1 start + 5 output calls
+		expect(outputResults).toHaveLength(6);
+		expect(outputResults[1]).toMatchObject({ isError: false });
+		expect(outputResults[2]).toMatchObject({ isError: false });
+		expect(outputResults[3]).toMatchObject({ isError: false });
+		expect(outputResults[4]).toMatchObject({ isError: false });
+		expect(outputResults[5]).toMatchObject({ isError: true });
+		expect(getMessageText(outputResults[5])).toBe(
+			"Stop continuously polling and naturally wait for the task to end.",
+		);
+	});
 });
