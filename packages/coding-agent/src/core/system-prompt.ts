@@ -21,6 +21,8 @@ export interface BuildSystemPromptOptions {
 	contextFiles?: Array<{ path: string; content: string }>;
 	/** Pre-loaded skills. */
 	skills?: Skill[];
+	/** Named sections appended by extensions without mutating the base prompt prefix. */
+	sections?: Record<string, string>;
 }
 
 /** Build the system prompt with tools, guidelines, and context */
@@ -34,10 +36,17 @@ export function buildSystemPrompt(options: BuildSystemPromptOptions): string {
 		cwd,
 		contextFiles: providedContextFiles,
 		skills: providedSkills,
+		sections,
 	} = options;
 	const promptCwd = cwd.replace(/\\/g, "/");
 
 	const appendSection = appendSystemPrompt ? `\n\n${appendSystemPrompt}` : "";
+	const extensionSections = sections
+		? Object.values(sections)
+				.map((value) => value.trim())
+				.filter((value) => value.length > 0)
+				.join("\n\n")
+		: "";
 
 	const contextFiles = providedContextFiles ?? [];
 	const skills = providedSkills ?? [];
@@ -63,6 +72,10 @@ export function buildSystemPrompt(options: BuildSystemPromptOptions): string {
 		const customPromptHasRead = !selectedTools || selectedTools.includes("read");
 		if (customPromptHasRead && skills.length > 0) {
 			prompt += formatSkillsForPrompt(skills);
+		}
+
+		if (extensionSections) {
+			prompt += `\n\n${extensionSections}`;
 		}
 
 		prompt += `\nCurrent working directory: ${promptCwd}`;
@@ -161,6 +174,10 @@ ${guidelines}`;
 	// Append skills section (only if read tool is available)
 	if (hasRead && skills.length > 0) {
 		prompt += formatSkillsForPrompt(skills);
+	}
+
+	if (extensionSections) {
+		prompt += `\n\n${extensionSections}`;
 	}
 
 	prompt += `\nCurrent working directory: ${promptCwd}`;

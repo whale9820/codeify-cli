@@ -93,6 +93,7 @@ function createFooterData(providerCount: number): ReadonlyFooterDataProvider {
 	const provider = {
 		getGitBranch: () => "main",
 		getAvailableProviderCount: () => providerCount,
+		getExtensionStatuses: () => new Map<string, string>(),
 		onBranchChange: (callback: () => void) => {
 			void callback;
 			return () => {};

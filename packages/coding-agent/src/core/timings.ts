@@ -9,7 +9,7 @@ interface TimingNamespace {
 	lastTime: number;
 }
 
-type TimingLabel = "main";
+type TimingLabel = "main" | "extensions";
 
 const timingNamespaces = new Map<TimingLabel, TimingNamespace>();
 

@@ -99,6 +99,12 @@ export class FooterComponent implements Component {
 		if (areExperimentalFeaturesEnabled()) {
 			indicatorParts.push(theme.bold(theme.fg("warning", "experimental")));
 		}
+		for (const status of this.footerData.getExtensionStatuses().values()) {
+			const normalized = status.replace(/[\r\n\t]+/g, " ").trim();
+			if (normalized) {
+				indicatorParts.push(normalized);
+			}
+		}
 
 		const modelSlug = state.model?.id || "no-model";
 		let rightSide = modelSlug;

@@ -64,6 +64,11 @@ import {
 } from "../../core/cache-stats.ts";
 import { CODEIFY_PROVIDER_ID, toModelDefinition } from "../../core/codeify-provider.ts";
 import { CODEIFY_DEFAULT_MODEL } from "../../core/defaults.ts";
+import {
+	type ExtensionCommandContextActions,
+	type ExtensionUIContext,
+	emitSessionShutdownEvent,
+} from "../../core/extensions/index.ts";
 import { FooterDataProvider } from "../../core/footer-data-provider.ts";
 import {
 	buildGoalContinuationPrompt,
@@ -158,10 +163,14 @@ import type { WorkingActivity } from "./components/working-messages.ts";
 import { getModelSearchText } from "./model-search.ts";
 import {
 	getAvailableThemes,
+	getAvailableThemesWithPaths,
 	getEditorTheme,
 	getMarkdownTheme,
+	getThemeByName,
 	onThemeChange,
 	setRegisteredThemes,
+	setTheme,
+	setThemeInstance,
 	stopThemeWatcher,
 	type ThemeColor,
 	theme,
@@ -667,8 +676,17 @@ export class InteractiveMode {
 			}
 		}
 
+		// Add extension-registered slash commands
+		const extensionCommandList: SlashCommand[] = (this.session.extensionRunner?.getRegisteredCommands() ?? []).map(
+			(cmd) => ({
+				name: cmd.invocationName,
+				description: this.prefixAutocompleteDescription(cmd.description, cmd.sourceInfo),
+				...(cmd.getArgumentCompletions && { getArgumentCompletions: cmd.getArgumentCompletions }),
+			}),
+		);
+
 		return new CombinedAutocompleteProvider(
-			[...slashCommands, ...templateCommands, ...skillCommandList],
+			[...slashCommands, ...extensionCommandList, ...templateCommands, ...skillCommandList],
 			this.sessionManager.getCwd(),
 			this.fdPath,
 		);
@@ -1205,10 +1223,16 @@ export class InteractiveMode {
 			this.loadedResourcesContainer.addChild(new Spacer(1));
 		};
 
+		const extensionsResult = this.session.resourceLoader.getExtensions?.();
 		const skillsResult = this.session.resourceLoader.getSkills();
 		const promptsResult = this.session.resourceLoader.getPrompts();
 		const themesResult = this.session.resourceLoader.getThemes();
 		const sourceInfos = new Map<string, SourceInfo>();
+		for (const ext of extensionsResult?.extensions ?? []) {
+			if (ext.sourceInfo) {
+				sourceInfos.set(ext.path, ext.sourceInfo);
+			}
+		}
 		for (const skill of skillsResult.skills) {
 			if (skill.sourceInfo) {
 				sourceInfos.set(skill.filePath, skill.sourceInfo);
@@ -1226,6 +1250,21 @@ export class InteractiveMode {
 		}
 
 		if (showListing) {
+			const visibleExtensions = (extensionsResult?.extensions ?? []).filter((ext) => !ext.hidden);
+			if (visibleExtensions.length > 0) {
+				const groups = this.buildScopeGroups(
+					visibleExtensions.map((ext) => ({ path: ext.path, sourceInfo: ext.sourceInfo })),
+				);
+				const extList = this.formatScopeGroups(groups, {
+					formatPath: (item) => this.formatDisplayPath(item.path),
+				});
+				const extCompactList = formatCompactList(
+					visibleExtensions.map((ext) => this.getCompactPathLabel(ext.path)),
+					{ limit: 10 },
+				);
+				addLoadedSection("Extensions", extCompactList, extList);
+			}
+
 			const skills = skillsResult.skills;
 			if (skills.length > 0) {
 				const groups = this.buildScopeGroups(
@@ -1290,6 +1329,17 @@ export class InteractiveMode {
 		}
 
 		if (showDiagnostics) {
+			const extensionErrors = extensionsResult?.errors ?? [];
+			if (extensionErrors.length > 0) {
+				const errorLines = extensionErrors
+					.map((err) => theme.fg("error", `  ${this.formatDisplayPath(err.path)}: ${err.error}`))
+					.join("\n");
+				this.loadedResourcesContainer.addChild(
+					new Text(`${theme.fg("error", "[Extension errors]")}\n${errorLines}`, 0, 0),
+				);
+				this.loadedResourcesContainer.addChild(new Spacer(1));
+			}
+
 			const skillDiagnostics = skillsResult.diagnostics;
 			if (skillDiagnostics.length > 0) {
 				const warningLines = this.formatDiagnostics(skillDiagnostics, sourceInfos);
@@ -1319,8 +1369,132 @@ export class InteractiveMode {
 		}
 	}
 
+	private createExtensionUIContext(): ExtensionUIContext {
+		return {
+			select: (title, options, opts) => this.showDialogSelector(title, options, opts),
+			confirm: (title, message, opts) => this.showConfirmDialog(title, message, opts),
+			input: (title, placeholder, opts) => this.showInputDialog(title, placeholder, opts),
+			notify: (message, type) => {
+				if (type === "error") {
+					this.showError(message);
+				} else if (type === "warning") {
+					this.showWarning(message);
+				} else {
+					this.showStatus(message);
+				}
+			},
+			onTerminalInput: () => () => {},
+			setStatus: (key, text) => {
+				this.footerDataProvider.setExtensionStatus(key, text);
+				this.footer.invalidate();
+				this.ui.requestRender();
+			},
+			setWorkingMessage: (message) => {
+				if (this.activeStatusIndicator?.kind === "working") {
+					this.activeStatusIndicator.setMessage(message || "Working...");
+					this.ui.requestRender();
+				}
+			},
+			setWorkingVisible: () => {},
+			setWorkingIndicator: () => {},
+			setHiddenThinkingLabel: () => {},
+			setWidget: () => {},
+			setFooter: () => {},
+			setHeader: () => {},
+			setTitle: (title) => {
+				this.ui.terminal.setTitle(title);
+			},
+			custom: async () => undefined as never,
+			pasteToEditor: (text) => {
+				this.editor.insertTextAtCursor?.(text);
+				this.ui.requestRender();
+			},
+			setEditorText: (text) => {
+				this.editor.setText(text);
+				this.ui.requestRender();
+			},
+			getEditorText: () => this.editor.getText(),
+			editor: (title, prefill) => this.showEditorDialog(title, prefill),
+			addAutocompleteProvider: () => {},
+			setEditorComponent: () => {},
+			getEditorComponent: () => undefined,
+			get theme() {
+				return theme;
+			},
+			getAllThemes: () => getAvailableThemesWithPaths(),
+			getTheme: (name) => getThemeByName(name),
+			setTheme: (themeInput) => {
+				if (typeof themeInput === "string") {
+					const result = setTheme(themeInput, true);
+					if (result.success) {
+						this.ui.invalidate();
+						this.ui.requestRender();
+					}
+					return result;
+				}
+				setThemeInstance(themeInput);
+				this.ui.invalidate();
+				this.ui.requestRender();
+				return { success: true };
+			},
+			getToolsExpanded: () => this.toolOutputExpanded,
+			setToolsExpanded: (expanded) => {
+				this.toolOutputExpanded = expanded;
+				for (const child of this.chatContainer.children) {
+					if (child instanceof ToolExecutionComponent) {
+						child.setExpanded(expanded);
+					}
+				}
+				this.ui.requestRender();
+			},
+		};
+	}
+
+	private createExtensionCommandContextActions(): ExtensionCommandContextActions {
+		return {
+			waitForIdle: () => this.session.waitForIdle(),
+			newSession: async (options) => {
+				const result = await this.runtimeHost.newSession({
+					parentSession: options?.parentSession,
+					setup: options?.setup,
+				});
+				return { cancelled: result.cancelled };
+			},
+			fork: async (entryId, options) => {
+				const result = await this.runtimeHost.fork(entryId, { position: options?.position });
+				return { cancelled: result.cancelled };
+			},
+			navigateTree: async (targetId, options) => {
+				const result = await this.session.navigateTree(targetId, options);
+				if (!result.cancelled) {
+					this.rebuildChatFromMessages();
+				}
+				return { cancelled: result.cancelled };
+			},
+			switchSession: async (sessionPath) => {
+				const result = await this.runtimeHost.switchSession(sessionPath);
+				return { cancelled: result.cancelled };
+			},
+			reload: async () => {
+				await this.handleReloadCommand();
+			},
+		};
+	}
+
 	private async bindCurrentSession(): Promise<void> {
 		this.session.setUserInputEnabled();
+		this.footerDataProvider.clearExtensionStatuses();
+		await this.session.bindExtensions({
+			uiContext: this.createExtensionUIContext(),
+			mode: "tui",
+			commandContextActions: this.createExtensionCommandContextActions(),
+			shutdownHandler: () => {
+				void this.shutdown();
+			},
+			onError: (error) => {
+				this.showError(`Extension error (${this.formatDisplayPath(error.extensionPath)}): ${error.error}`);
+			},
+		});
 		setRegisteredThemes(this.session.resourceLoader.getThemes().themes);
 		this.setupAutocompleteProvider();
 		this.showLoadedResources({ force: false, showDiagnosticsWhenQuiet: true });
@@ -1907,6 +2081,27 @@ export class InteractiveMode {
 				this.editor.setText("");
 				await this.shutdown();
 				return;
+			}
+
+			// Handle extension-registered slash commands immediately
+			if (text.startsWith("/") && this.session.extensionRunner) {
+				const spaceIndex = text.indexOf(" ");
+				const commandName = spaceIndex === -1 ? text.slice(1) : text.slice(1, spaceIndex);
+				const commandArgs = spaceIndex === -1 ? "" : text.slice(spaceIndex + 1).trim();
+				const extensionCommand = this.session.extensionRunner.getCommand(commandName);
+				if (extensionCommand) {
+					this.editor.addToHistory?.(text);
+					this.editor.setText("");
+					try {
+						await extensionCommand.handler(commandArgs, this.session.extensionRunner.createCommandContext());
+					} catch (error) {
+						this.showError(
+							`Extension command "/${commandName}" failed: ${error instanceof Error ? error.message : String(error)}`,
+						);
+					}
+					this.ui.requestRender();
+					return;
+				}
 			}
 
 			// Handle bash command (! for normal, !! for excluded from context)
@@ -2759,6 +2954,10 @@ export class InteractiveMode {
 		// Keep signal handlers registered until terminal cleanup has completed.
 		// `signal-exit` checks the listener list during the same SIGTERM/SIGHUP
 		// dispatch and re-sends the signal if only its own listeners remain.
+
+		if (this.session?.extensionRunner) {
+			await emitSessionShutdownEvent(this.session.extensionRunner, { type: "session_shutdown", reason: "quit" });
+		}
 
 		if (options?.fromSignal) {
 			// Signal-triggered shutdown (SIGTERM/SIGHUP).

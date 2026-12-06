@@ -1,7 +1,7 @@
 import { APP_TITLE } from "../config.ts";
 import type { SourceInfo } from "./source-info.ts";
 
-export type SlashCommandSource = "prompt" | "skill";
+export type SlashCommandSource = "extension" | "prompt" | "skill";
 
 export interface SlashCommandInfo {
 	name: string;
@@ -52,6 +52,6 @@ export const BUILTIN_SLASH_COMMANDS: ReadonlyArray<BuiltinSlashCommand> = [
 	{ name: "new", description: "Start a new session" },
 	{ name: "compact", description: "Manually compact the session context" },
 	{ name: "resume", description: "Resume a different session" },
-	{ name: "reload", description: "Reload keybindings, skills, prompts, themes, and context files" },
+	{ name: "reload", description: "Reload keybindings, extensions, skills, prompts, themes, and context files" },
 	{ name: "quit", description: `Quit ${APP_TITLE}` },
 ];

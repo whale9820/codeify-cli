@@ -34,6 +34,8 @@ export interface Args {
 	noBuiltinTools?: boolean;
 	print?: boolean;
 	export?: string;
+	extensions?: string[];
+	noExtensions?: boolean;
 	noSkills?: boolean;
 	skills?: string[];
 	promptTemplates?: string[];
@@ -153,6 +155,11 @@ export function parseArgs(args: string[]): Args {
 			}
 		} else if (arg === "--export" && i + 1 < args.length) {
 			result.export = args[++i];
+		} else if ((arg === "--extension" || arg === "-e") && i + 1 < args.length) {
+			result.extensions = result.extensions ?? [];
+			result.extensions.push(args[++i]);
+		} else if (arg === "--no-extensions" || arg === "-ne") {
+			result.noExtensions = true;
 		} else if (arg === "--skill" && i + 1 < args.length) {
 			result.skills = result.skills ?? [];
 			result.skills.push(args[++i]);
@@ -204,12 +211,20 @@ export function printHelp(): void {
 
 ${chalk.bold("Usage:")}
   ${APP_NAME} [options] [@files...] [messages...]
-  ${APP_NAME} update
+  ${APP_NAME} install <source> [-l]
+  ${APP_NAME} remove <source> [-l]
+  ${APP_NAME} update [source|self|${APP_NAME}] [--extensions|--all|--models]
+  ${APP_NAME} list
+  ${APP_NAME} config [-l]
   ${APP_NAME} --login
   ${APP_NAME} --acp
 
 ${chalk.bold("Commands:")}
-  update                         Download and run the official Codeify CLI installer
+  install <source> [-l]          Install a package (git:, npm:, URL, or local path)
+  remove <source> [-l]           Remove a package (alias: uninstall)
+  update [source]                Update Codeify CLI or installed packages (--extensions, --all, --models)
+  list                           List installed packages from user and project settings
+  config [-l]                    Open TUI to enable/disable extensions, skills, prompts, and themes
   --login                        Sign in with Codeify OAuth or an API key, then exit
   --acp                          Run as an Agent Client Protocol agent over stdio (JetBrains, Zed)
 
@@ -238,6 +253,8 @@ ${chalk.bold("Options:")}
   --exclude-tools, -xt <tools>   Comma-separated denylist of tool names to disable
                                  Applies to built-in and custom tools
   --thinking <level>             Set an effort supported by the selected model
+  --extension, -e <source>       Load an extension from a path, npm, or git source (can be used multiple times)
+  --no-extensions, -ne           Disable extension discovery (explicit -e still loads)
   --skill <path>                 Load a skill file or directory (can be used multiple times)
   --no-skills, -ns               Disable skills discovery and loading
   --prompt-template <path>       Load a prompt template file or directory (can be used multiple times)
@@ -255,6 +272,15 @@ ${chalk.bold("Options:")}
   --version, -v                  Show version number
 
 ${chalk.bold("Examples:")}
+  # Install a git or npm package
+  ${APP_NAME} install git:github.com/user/repo
+  ${APP_NAME} install npm:@foo/bar
+
+  # Manage installed packages
+  ${APP_NAME} list
+  ${APP_NAME} update --extensions
+  ${APP_NAME} config
+
   # Update Codeify CLI
   ${APP_NAME} update
 

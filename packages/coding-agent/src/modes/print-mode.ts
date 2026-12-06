@@ -8,6 +8,7 @@
 
 import { type AssistantMessage, buildCitationSources, type ImageContent, renderInlineCitations } from "codeify-ai";
 import type { AgentSessionRuntime } from "../core/agent-session-runtime.ts";
+import { emitSessionShutdownEvent } from "../core/extensions/index.ts";
 import { flushRawStdout, writeRawStdout } from "../core/output-guard.ts";
 import { killTrackedDetachedChildren } from "../utils/shell.ts";
 
@@ -41,6 +42,9 @@ export async function runPrintMode(runtimeHost: AgentSessionRuntime, options: Pr
 	const disposeRuntime = async (): Promise<void> => {
 		if (disposed) return;
 		disposed = true;
+		if (session.extensionRunner) {
+			await emitSessionShutdownEvent(session.extensionRunner, { type: "session_shutdown", reason: "quit" });
+		}
 		unsubscribe?.();
 		await runtimeHost.dispose();
 	};
@@ -73,6 +77,12 @@ export async function runPrintMode(runtimeHost: AgentSessionRuntime, options: Pr
 		session = runtimeHost.session;
 		outputMessages = [];
 		unsubscribe?.();
+		await session.bindExtensions({
+			mode: mode === "json" ? "json" : "print",
+			onError: (error) => {
+				console.error(`Extension error (${error.extensionPath}): ${error.error}`);
+			},
+		});
 		unsubscribe = session.subscribe((event) => {
 			if (mode === "json") {
 				writeRawStdout(`${JSON.stringify(event)}\n`);

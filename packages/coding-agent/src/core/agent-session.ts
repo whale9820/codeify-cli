@@ -74,14 +74,27 @@ import {
 import { DEFAULT_THINKING_LEVEL } from "./defaults.ts";
 import { exportSessionToHtml, type ToolHtmlRenderer } from "./export-html/index.ts";
 import { createToolHtmlRenderer } from "./export-html/tool-renderer.ts";
+import {
+	type ExtensionCommandContextActions,
+	type ExtensionError,
+	type ExtensionMode,
+	ExtensionRunner,
+	type ExtensionUIContext,
+	emitSessionShutdownEvent,
+	type InputSource,
+	type SessionStartEvent,
+	wrapRegisteredTools,
+} from "./extensions/index.ts";
 import { createGoal, type Goal } from "./goal.ts";
 import type { BashExecutionMessage, CustomMessage } from "./messages.ts";
+import { ModelRegistry } from "./model-registry.ts";
 import type { ModelRuntime } from "./model-runtime.ts";
 import { expandPromptTemplate, type PromptTemplate } from "./prompt-templates.ts";
 import type { ResourceLoader } from "./resource-loader.ts";
 import type { BranchSummaryEntry, SessionEntry, SessionManager } from "./session-manager.ts";
 import { CURRENT_SESSION_VERSION, getLatestCompactionEntry, type SessionHeader } from "./session-manager.ts";
 import type { SettingsManager } from "./settings-manager.ts";
+import type { SlashCommandInfo } from "./slash-commands.ts";
 import { createSyntheticSourceInfo, type SourceInfo } from "./source-info.ts";
 import { SshManager } from "./ssh-manager.ts";
 import { type BuildSystemPromptOptions, buildSystemPrompt } from "./system-prompt.ts";
@@ -223,6 +236,16 @@ export interface AgentSessionConfig {
 	baseToolsOverride?: Record<string, AgentTool>;
 }
 
+export interface ExtensionBindings {
+	uiContext?: ExtensionUIContext;
+	mode?: ExtensionMode;
+	commandContextActions?: ExtensionCommandContextActions;
+	shutdownHandler?: () => void;
+	onError?: (error: ExtensionError) => void;
+	sessionStartReason?: SessionStartEvent["reason"];
+	previousSessionFile?: string;
+}
+
 /** Options for AgentSession.prompt() */
 export interface PromptOptions {
 	/** Whether to expand file-based prompt templates (default: true) */
@@ -231,6 +254,8 @@ export interface PromptOptions {
 	images?: ImageContent[];
 	/** When streaming, how to queue the message: "steer" (interrupt) or "followUp" (wait). Required if streaming. */
 	streamingBehavior?: "steer" | "followUp";
+	/** Source of the input for extension input events (default: "interactive") */
+	source?: InputSource;
 	/** Internal hook used by RPC mode to observe prompt preflight acceptance or rejection. */
 	preflightResult?: (success: boolean) => void;
 }
@@ -362,6 +387,10 @@ export class AgentSession {
 	private _baseToolsOverride?: Record<string, AgentTool>;
 
 	private _modelRuntime: ModelRuntime;
+	private _modelRegistry: ModelRegistry;
+	private _extensionRunner: ExtensionRunner | undefined;
+	private _extensionBindings: ExtensionBindings | undefined;
+	private _unsubscribeExtensionError: (() => void) | undefined;
 
 	// Tool registry
 	private _toolRegistry: Map<string, AgentTool> = new Map();
@@ -382,6 +411,7 @@ export class AgentSession {
 		this._customTools = config.customTools ?? [];
 		this._cwd = config.cwd;
 		this._modelRuntime = config.modelRuntime;
+		this._modelRegistry = new ModelRegistry(config.modelRuntime);
 		this._initialActiveToolNames = config.initialActiveToolNames;
 		this._allowedToolNames = config.allowedToolNames ? new Set(config.allowedToolNames) : undefined;
 		this._excludedToolNames = config.excludedToolNames ? new Set(config.excludedToolNames) : undefined;
@@ -398,6 +428,98 @@ export class AgentSession {
 
 	get modelRuntime(): ModelRuntime {
 		return this._modelRuntime;
+	}
+
+	get modelRegistry(): ModelRegistry {
+		return this._modelRegistry;
+	}
+
+	get extensionRunner(): ExtensionRunner | undefined {
+		return this._extensionRunner;
+	}
+
+	async bindExtensions(bindings: ExtensionBindings): Promise<void> {
+		this._extensionBindings = { ...bindings };
+		this._applyExtensionBindings(bindings);
+		if (this._extensionRunner) {
+			await this._extensionRunner.emit({
+				type: "session_start",
+				reason: bindings.sessionStartReason ?? "startup",
+				previousSessionFile: bindings.previousSessionFile,
+			});
+			const discovered = await this._extensionRunner.emitResourcesDiscover(this._cwd, "startup");
+			this._applyDiscoveredResources(discovered);
+		}
+	}
+
+	private _applyExtensionBindings(bindings: ExtensionBindings): void {
+		const runner = this._extensionRunner;
+		if (!runner) return;
+		this._unsubscribeExtensionError?.();
+		this._unsubscribeExtensionError = bindings.onError ? runner.onError(bindings.onError) : undefined;
+		runner.setUIContext(bindings.uiContext, bindings.mode ?? "print");
+		runner.bindCommandContext(bindings.commandContextActions);
+	}
+
+	private _applyDiscoveredResources(discovered: {
+		skillPaths: Array<{ path: string; extensionPath: string }>;
+		promptPaths: Array<{ path: string; extensionPath: string }>;
+		themePaths: Array<{ path: string; extensionPath: string }>;
+	}): void {
+		if (
+			discovered.skillPaths.length === 0 &&
+			discovered.promptPaths.length === 0 &&
+			discovered.themePaths.length === 0
+		) {
+			return;
+		}
+		this._resourceLoader.extendResources?.({
+			skillPaths: discovered.skillPaths.map((entry) => ({
+				path: entry.path,
+				metadata: { source: entry.extensionPath, scope: "temporary", origin: "top-level" },
+			})),
+			promptPaths: discovered.promptPaths.map((entry) => ({
+				path: entry.path,
+				metadata: { source: entry.extensionPath, scope: "temporary", origin: "top-level" },
+			})),
+			themePaths: discovered.themePaths.map((entry) => ({
+				path: entry.path,
+				metadata: { source: entry.extensionPath, scope: "temporary", origin: "top-level" },
+			})),
+		});
+		this._baseSystemPrompt = this._rebuildSystemPrompt(this.getActiveToolNames());
+		this.agent.state.systemPrompt = this._baseSystemPrompt;
+	}
+
+	getSlashCommands(): SlashCommandInfo[] {
+		const commands: SlashCommandInfo[] = [];
+		for (const cmd of this._extensionRunner?.getRegisteredCommands() ?? []) {
+			commands.push({
+				name: cmd.invocationName,
+				description: cmd.description,
+				source: "extension",
+				sourceInfo: cmd.sourceInfo,
+			});
+		}
+		for (const prompt of this.promptTemplates) {
+			commands.push({
+				name: prompt.name,
+				description: prompt.description,
+				source: "prompt",
+				sourceInfo: prompt.sourceInfo,
+			});
+		}
+		if (this.settingsManager.getEnableSkillCommands()) {
+			for (const skill of this.resourceLoader.getSkills().skills) {
+				commands.push({
+					name: `skill:${skill.name}`,
+					description: skill.description,
+					source: "skill",
+					sourceInfo: skill.sourceInfo,
+				});
+			}
+		}
+		return commands;
 	}
 
 	private async _getRequiredRequestAuth(model: Model<any>): Promise<{
@@ -540,6 +662,7 @@ export class AgentSession {
 	private async _emitAgentSettled(): Promise<void> {
 		this._isAgentRunActive = false;
 		try {
+			await this._extensionRunner?.emit({ type: "agent_settled" });
 			this._emit({ type: "agent_settled" });
 		} finally {
 			this._resolveIdleWaitIfIdle();
@@ -597,6 +720,19 @@ export class AgentSession {
 
 		// Notify all listeners
 		this._emit(event.type === "agent_end" ? { ...event, willRetry: this._willRetryAfterAgentEnd(event) } : event);
+		if (this._extensionRunner) {
+			if (event.type === "message_end") {
+				const modifiedMessage = await this._extensionRunner.emitMessageEnd({
+					type: "message_end",
+					message: event.message,
+				});
+				if (modifiedMessage) {
+					event.message = modifiedMessage;
+				}
+			} else {
+				await this._extensionRunner.emit(event as any);
+			}
+		}
 
 		// Handle session persistence
 		if (event.type === "message_end") {
@@ -736,6 +872,9 @@ export class AgentSession {
 
 		this._browserBridge.dispose();
 		this._sshManager.dispose();
+		this._unsubscribeExtensionError?.();
+		this._unsubscribeExtensionError = undefined;
+		this._extensionRunner?.invalidate();
 		this._disconnectFromAgent();
 		this._eventListeners = [];
 		cleanupSessionResources(this.sessionId);
@@ -1126,8 +1265,39 @@ export class AgentSession {
 		let messages: AgentMessage[] | undefined;
 
 		try {
-			const currentText = text;
-			const currentImages = options?.images;
+			let currentText = text;
+			let currentImages = options?.images;
+
+			// Extension slash commands execute immediately (even while streaming)
+			if (expandPromptTemplates && currentText.startsWith("/") && this._extensionRunner) {
+				const spaceIndex = currentText.indexOf(" ");
+				const commandName = spaceIndex === -1 ? currentText.slice(1) : currentText.slice(1, spaceIndex);
+				const commandArgs = spaceIndex === -1 ? "" : currentText.slice(spaceIndex + 1).trim();
+				const extensionCommand = this._extensionRunner.getCommand(commandName);
+				if (extensionCommand) {
+					preflightResult?.(true);
+					await extensionCommand.handler(commandArgs, this._extensionRunner.createCommandContext());
+					return;
+				}
+			}
+
+			// Allow extensions to observe, transform, or handle input
+			if (this._extensionRunner?.hasHandlers("input")) {
+				const inputResult = await this._extensionRunner.emitInput(
+					currentText,
+					currentImages,
+					options?.source ?? "interactive",
+					options?.streamingBehavior,
+				);
+				if (inputResult.action === "handled") {
+					preflightResult?.(true);
+					return;
+				}
+				if (inputResult.action === "transform") {
+					currentText = inputResult.text;
+					currentImages = inputResult.images;
+				}
+			}
 
 			// Expand skill commands (/skill:name args) and prompt templates (/template args)
 			let expandedText = currentText;
@@ -1202,7 +1372,39 @@ export class AgentSession {
 			}
 			this._pendingNextTurnMessages = [];
 
-			this.agent.state.systemPrompt = this._baseSystemPrompt;
+			// Emit before_agent_start to extensions for dynamic system prompt sections/overrides and injected messages
+			const turnSystemPromptOptions: BuildSystemPromptOptions = {
+				...this._baseSystemPromptOptions,
+				sections: { ...(this._baseSystemPromptOptions.sections ?? {}) },
+			};
+			let effectiveSystemPrompt = this._baseSystemPrompt;
+			if (this._extensionRunner?.hasHandlers("before_agent_start")) {
+				const beforeResult = await this._extensionRunner.emitBeforeAgentStart(
+					expandedText,
+					currentImages,
+					effectiveSystemPrompt,
+					turnSystemPromptOptions,
+				);
+				if (beforeResult?.messages) {
+					for (const msg of beforeResult.messages) {
+						messages.push({
+							role: "custom",
+							customType: msg.customType,
+							content: msg.content ?? [],
+							display: msg.display,
+							details: msg.details,
+							timestamp: Date.now(),
+						});
+					}
+				}
+				if (beforeResult?.systemPrompt !== undefined) {
+					effectiveSystemPrompt = beforeResult.systemPrompt;
+				} else if (turnSystemPromptOptions.sections && Object.keys(turnSystemPromptOptions.sections).length > 0) {
+					effectiveSystemPrompt = buildSystemPrompt(turnSystemPromptOptions);
+				}
+			}
+
+			this.agent.state.systemPrompt = effectiveSystemPrompt;
 		} catch (error) {
 			preflightResult?.(false);
 			throw error;
@@ -1365,7 +1567,7 @@ export class AgentSession {
 	 */
 	async sendUserMessage(
 		content: string | (TextContent | ImageContent)[],
-		options?: { deliverAs?: "steer" | "followUp" },
+		options?: { deliverAs?: "steer" | "followUp"; expandPromptTemplates?: boolean },
 	): Promise<void> {
 		// Normalize content to text string + optional images
 		let text: string;
@@ -1387,10 +1589,10 @@ export class AgentSession {
 			if (images.length === 0) images = undefined;
 		}
 
-		// Use prompt() with expandPromptTemplates: false to skip command handling and template expansion
 		await this.prompt(text, {
-			expandPromptTemplates: false,
+			expandPromptTemplates: options?.expandPromptTemplates ?? false,
 			streamingBehavior: options?.deliverAs,
+			source: "extension",
 			images,
 		});
 	}
@@ -2015,6 +2217,9 @@ export class AgentSession {
 			return isAllowed && !isExcluded;
 		};
 
+		const extensionRegisteredTools = (this._extensionRunner?.getAllRegisteredTools() ?? []).filter((tool) =>
+			isAllowedTool(tool.definition.name),
+		);
 		const allCustomTools = this._customTools
 			.map((definition) => ({
 				definition,
@@ -2038,6 +2243,12 @@ export class AgentSession {
 				sourceInfo: tool.sourceInfo,
 			});
 		}
+		for (const tool of extensionRegisteredTools) {
+			definitionRegistry.set(tool.definition.name, {
+				definition: tool.definition as unknown as ToolDefinition,
+				sourceInfo: tool.sourceInfo,
+			});
+		}
 		this._toolDefinitions = definitionRegistry;
 		this._toolPromptSnippets = new Map(
 			Array.from(definitionRegistry.values())
@@ -2057,12 +2268,18 @@ export class AgentSession {
 		);
 		const toolContext = (): ToolExecutionContext => ({ cwd: this._cwd, model: this.model });
 		const wrappedCustomTools = allCustomTools.map(({ definition }) => wrapToolDefinition(definition, toolContext));
+		const wrappedExtensionTools = this._extensionRunner
+			? wrapRegisteredTools(extensionRegisteredTools, this._extensionRunner)
+			: [];
 		const wrappedBuiltInTools = Array.from(this._baseToolDefinitions.values())
 			.filter((definition) => isAllowedTool(definition.name))
 			.map((definition) => wrapToolDefinition(definition, toolContext));
 
 		const toolRegistry = new Map(wrappedBuiltInTools.map((tool) => [tool.name, tool]));
 		for (const tool of wrappedCustomTools as AgentTool[]) {
+			toolRegistry.set(tool.name, tool);
+		}
+		for (const tool of wrappedExtensionTools) {
 			toolRegistry.set(tool.name, tool);
 		}
 		this._toolRegistry = toolRegistry;
@@ -2233,6 +2450,8 @@ export class AgentSession {
 			Object.entries(baseToolDefinitions).map(([name, tool]) => [name, tool as ToolDefinition]),
 		);
 
+		this._setupExtensionRunner();
+
 		const defaultActiveToolNames = this._baseToolsOverride
 			? Object.keys(this._baseToolsOverride)
 			: [
@@ -2249,16 +2468,147 @@ export class AgentSession {
 				];
 		const baseActiveToolNames = [...(options.activeToolNames ?? defaultActiveToolNames)];
 		if (this.settingsManager.getSmartModelUsage()) baseActiveToolNames.push("codeify_model");
+		if (this._extensionRunner) {
+			for (const tool of this._extensionRunner.getAllRegisteredTools()) {
+				if (!baseActiveToolNames.includes(tool.definition.name)) {
+					baseActiveToolNames.push(tool.definition.name);
+				}
+			}
+		}
 		this._refreshToolRegistry({ activeToolNames: baseActiveToolNames });
 	}
 
+	private _setupExtensionRunner(): void {
+		const extensionsResult = this._resourceLoader.getExtensions?.();
+		if (!extensionsResult || extensionsResult.extensions.length === 0) {
+			this._extensionRunner = undefined;
+			this.agent.transformContext = undefined;
+			this.agent.beforeToolCall = undefined;
+			this.agent.afterToolCall = undefined;
+			return;
+		}
+		const runner = new ExtensionRunner(
+			extensionsResult.extensions,
+			extensionsResult.runtime,
+			this._cwd,
+			this.sessionManager,
+			this._modelRegistry,
+		);
+		runner.bindCore(
+			{
+				sendMessage: (message, opts) => {
+					void this.sendCustomMessage(message, opts);
+				},
+				sendUserMessage: (content, opts) => {
+					void this.sendUserMessage(content, opts);
+				},
+				appendEntry: (customType, data) => {
+					this.sessionManager.appendCustomEntry(customType, data);
+				},
+				setSessionName: (name) => {
+					this.setSessionName(name);
+				},
+				getSessionName: () => this.sessionManager.getSessionName(),
+				setLabel: (entryId, label) => {
+					this.sessionManager.appendLabelChange(entryId, label);
+				},
+				getActiveTools: () => this.getActiveToolNames(),
+				getAllTools: () => this.getAllTools(),
+				setActiveTools: (toolNames) => {
+					this.setActiveToolsByName(toolNames);
+				},
+				refreshTools: () => {
+					this._refreshToolRegistry();
+				},
+				getCommands: () => this.getSlashCommands(),
+				setModel: async (model) => {
+					await this.setModel(model);
+					return true;
+				},
+				getThinkingLevel: () => this.thinkingLevel,
+				setThinkingLevel: (level) => {
+					this.setThinkingLevel(level);
+				},
+			},
+			{
+				getModel: () => this.model,
+				isIdle: () => !this.isStreaming,
+				isProjectTrusted: () => this.settingsManager.isProjectTrusted(),
+				getSignal: () => undefined,
+				abort: () => {
+					void this.abort();
+				},
+				hasPendingMessages: () => this.pendingMessageCount > 0,
+				shutdown: () => {
+					this._extensionBindings?.shutdownHandler?.();
+				},
+				getContextUsage: () => this.getContextUsage(),
+				compact: (opts) => {
+					void this.compact(opts?.customInstructions)
+						.then((result) => opts?.onComplete?.(result))
+						.catch((error) => opts?.onError?.(error instanceof Error ? error : new Error(String(error))));
+				},
+				getSystemPrompt: () => this.agent.state.systemPrompt,
+				getSystemPromptOptions: () => this._baseSystemPromptOptions,
+			},
+		);
+		this._extensionRunner = runner;
+		if (this._extensionBindings) {
+			this._applyExtensionBindings(this._extensionBindings);
+		}
+		this.agent.transformContext = async (messages) => {
+			if (!this._extensionRunner?.hasHandlers("context")) return messages;
+			return this._extensionRunner.emitContext(messages);
+		};
+		this.agent.beforeToolCall = async (context) => {
+			if (!this._extensionRunner?.hasHandlers("tool_call")) return undefined;
+			const result = await this._extensionRunner.emitToolCall({
+				type: "tool_call",
+				toolCallId: context.toolCall.id,
+				toolName: context.toolCall.name,
+				input: context.args as Record<string, unknown>,
+			} as any);
+			if (result?.block) {
+				return { block: true, reason: result.reason };
+			}
+			return undefined;
+		};
+		this.agent.afterToolCall = async (context) => {
+			if (!this._extensionRunner?.hasHandlers("tool_result")) return undefined;
+			const result = await this._extensionRunner.emitToolResult({
+				type: "tool_result",
+				toolCallId: context.toolCall.id,
+				toolName: context.toolCall.name,
+				input: context.args as Record<string, unknown>,
+				content: context.result.content,
+				details: context.result.details,
+				isError: context.isError,
+			} as any);
+			if (!result) return undefined;
+			return {
+				content: result.content,
+				details: result.details,
+				isError: result.isError,
+			};
+		};
+	}
+
 	async reload(options?: { beforeSessionStart?: () => void | Promise<void> }): Promise<void> {
+		if (this._extensionRunner) {
+			await emitSessionShutdownEvent(this._extensionRunner, { type: "session_shutdown", reason: "reload" });
+			this._extensionRunner.invalidate();
+		}
 		await this.settingsManager.reload();
 		this.syncQueueModesFromSettings();
 		resetApiProviders();
 		await this._resourceLoader.reload();
 		this._buildRuntime({ activeToolNames: this.getActiveToolNames() });
 		await options?.beforeSessionStart?.();
+		if (this._extensionRunner) {
+			await this._extensionRunner.emit({ type: "session_start", reason: "reload" });
+			const discovered = await this._extensionRunner.emitResourcesDiscover(this._cwd, "reload");
+			this._applyDiscoveredResources(discovered);
+		}
 	}
 
 	// =========================================================================
@@ -2643,6 +2993,14 @@ export class AgentSession {
 			// Update agent state
 			const sessionContext = this.sessionManager.buildSessionContext();
 			this.agent.state.messages = sessionContext.messages;
+
+			await this._extensionRunner?.emit({
+				type: "session_tree",
+				newLeafId,
+				oldLeafId,
+				summaryEntry,
+				fromExtension: false,
+			});
 
 			return { editorText, cancelled: false, summaryEntry };
 		} finally {

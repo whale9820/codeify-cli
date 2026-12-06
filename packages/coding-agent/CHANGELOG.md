@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add full package management commands (`codeify install`, `remove`/`uninstall`, `list`, `update <source>|--extensions|--all|--models`, and `config` TUI) supporting `git:`, `npm:`, URL, and local packages with both `"codeify"` and `"pi"` `package.json` manifests.
+- Add the extension runtime and loader (`-e`/`--extension`, `-ne`/`--no-extensions`) with lifecycle hooks (`before_agent_start` including `systemPromptOptions.sections`, `input`, `context`, `tool_call`, `tool_result`, `session_*`, `agent_*`, `turn_*`, `message_*`), custom slash commands with argument completion, custom tools, and footer extension status indicators.
+
 ### Changed
 
 - Trigger auto-compaction at `compaction.thresholdPercent` (default `80`) of the model's context window instead of `contextWindow - reserveTokens`; `compaction.reserveTokens` now only budgets summary generation.

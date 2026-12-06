@@ -46,6 +46,52 @@ export {
 	shouldCompact,
 } from "./core/compaction/index.ts";
 export { createEventBus, type EventBus, type EventBusController } from "./core/event-bus.ts";
+// Extensions (note: loader.ts is intentionally not re-exported here to avoid circular imports with bundled extensions)
+export {
+	type ExtensionProviderActions,
+	ExtensionRunner,
+	emitProjectTrustEvent,
+	emitSessionShutdownEvent,
+	noOpUIContext,
+} from "./core/extensions/runner.ts";
+export type {
+	BeforeAgentStartEvent,
+	BeforeAgentStartEventResult,
+	BuildSystemPromptOptions,
+	ContextEvent,
+	ContextEventResult,
+	Extension,
+	ExtensionActions,
+	ExtensionAPI,
+	ExtensionCommandContext,
+	ExtensionCommandContextActions,
+	ExtensionContext,
+	ExtensionContextActions,
+	ExtensionError,
+	ExtensionEvent,
+	ExtensionFactory,
+	ExtensionFlag,
+	ExtensionHandler,
+	ExtensionMode,
+	ExtensionRuntime,
+	ExtensionShortcut,
+	ExtensionToolDefinition,
+	ExtensionToolInfo,
+	ExtensionUIContext,
+	InputEvent,
+	InputEventResult,
+	LoadExtensionsResult,
+	RegisteredCommand,
+	RegisteredTool,
+	ToolCallEvent,
+	ToolCallEventResult,
+	ToolResultEvent,
+	ToolResultEventResult,
+} from "./core/extensions/types.ts";
+export {
+	wrapRegisteredTool,
+	wrapRegisteredTools,
+} from "./core/extensions/wrapper.ts";
 export { convertToLlm } from "./core/messages.ts";
 export { ModelRegistry } from "./core/model-registry.ts";
 export {
@@ -61,6 +107,20 @@ export {
 	ModelRuntime,
 	type ModelRuntimeAuthOverrides,
 } from "./core/model-runtime.ts";
+export {
+	type ConfiguredPackage,
+	DefaultPackageManager,
+	type MissingSourceAction,
+	type PackageManager,
+	type PackageManagerOptions,
+	type PackageUpdate,
+	type PathMetadata,
+	type ProgressCallback,
+	type ProgressEvent,
+	type ResolvedPaths,
+	type ResolvedResource,
+	type SourceScope,
+} from "./core/package-manager.ts";
 export type { ResourceCollision, ResourceDiagnostic, ResourceLoader } from "./core/resource-loader.ts";
 export { DefaultResourceLoader, loadProjectContextFiles } from "./core/resource-loader.ts";
 // SDK for programmatic usage
@@ -123,6 +183,7 @@ export {
 	type CompactionSettings,
 	type DefaultProjectTrust,
 	type ImageSettings,
+	type PackageSource,
 	type RetrySettings,
 	SettingsManager,
 	type SettingsManagerCreateOptions,
@@ -241,6 +302,7 @@ export {
 	BorderedLoader,
 	BranchSummaryMessageComponent,
 	CompactionSummaryMessageComponent,
+	ConfigSelectorComponent,
 	CustomEditor,
 	CustomMessageComponent,
 	DynamicBorder,

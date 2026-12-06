@@ -69,6 +69,12 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 
 		unsubscribe?.();
 		unsubscribeBackpressure?.();
+		await session.bindExtensions({
+			mode: "rpc",
+			onError: (error) => {
+				console.error(`Extension error (${error.extensionPath}): ${error.error}`);
+			},
+		});
 		unsubscribe = session.subscribe((event) => {
 			output(event);
 			if (event.type === "agent_settled") {

@@ -17,7 +17,6 @@ import { isLoginCommand, runLoginCommand } from "./cli/login-command.ts";
 import { createProjectTrustContext } from "./cli/project-trust.ts";
 import { selectSession } from "./cli/session-picker.ts";
 import { shouldRunFirstTimeSetup, showFirstTimeSetup, showStartupSelector } from "./cli/startup-ui.ts";
-import { isCodeifyUpdateCommand, runCodeifyUpdate } from "./cli/update.ts";
 import { ENV_SESSION_DIR, expandTildePath, getAgentDir, VERSION } from "./config.ts";
 import { type CreateAgentSessionRuntimeFactory, createAgentSessionRuntime } from "./core/agent-session-runtime.ts";
 import {
@@ -47,6 +46,7 @@ import { hasTrustRequiringProjectResources, ProjectTrustStore } from "./core/tru
 import { runMigrations } from "./migrations.ts";
 import { InteractiveMode, isAcpCommand, runAcpMode, runPrintMode, runRpcMode } from "./modes/index.ts";
 import { initTheme, stopThemeWatcher } from "./modes/interactive/theme/theme.ts";
+import { handleConfigCommand, handlePackageCommand } from "./package-manager-cli.ts";
 import { isLocalPath, normalizePath, resolvePath } from "./utils/paths.ts";
 
 /**
@@ -466,16 +466,6 @@ async function promptForMissingSessionCwd(
 
 export async function main(args: string[]) {
 	resetTimings();
-	if (isCodeifyUpdateCommand(args)) {
-		try {
-			await runCodeifyUpdate();
-		} catch (error: unknown) {
-			const message = error instanceof Error ? error.message : String(error);
-			console.error(chalk.red(`Codeify CLI update failed: ${message}`));
-			process.exitCode = 1;
-		}
-		return;
-	}
 	if (isLoginCommand(args)) {
 		process.exit(await runLoginCommand());
 	}
@@ -486,6 +476,12 @@ export async function main(args: string[]) {
 	const offlineMode = args.includes("--offline") || isTruthyEnvFlag(process.env.CODEIFY_OFFLINE);
 	if (offlineMode) {
 		process.env.CODEIFY_OFFLINE = "1";
+	}
+	if (await handlePackageCommand(args)) {
+		return;
+	}
+	if (await handleConfigCommand(args)) {
+		return;
 	}
 
 	const parsed = parseArgs(args);
@@ -611,6 +607,7 @@ export async function main(args: string[]) {
 	const trustPromptMode: AppMode = parsed.help || parsed.listModels !== undefined ? "print" : appMode;
 	const projectTrustByCwd = new Map<string, boolean>();
 
+	const resolvedExtensionPaths = resolveCliPaths(cwd, parsed.extensions);
 	const resolvedSkillPaths = resolveCliPaths(cwd, parsed.skills);
 	const resolvedPromptTemplatePaths = resolveCliPaths(cwd, parsed.promptTemplates);
 	const resolvedThemePaths = resolveCliPaths(cwd, parsed.themes);
@@ -666,9 +663,11 @@ export async function main(args: string[]) {
 					}
 				: undefined,
 			resourceLoaderOptions: {
+				additionalExtensionPaths: resolvedExtensionPaths,
 				additionalSkillPaths: resolvedSkillPaths,
 				additionalPromptTemplatePaths: resolvedPromptTemplatePaths,
 				additionalThemePaths: resolvedThemePaths,
+				noExtensions: parsed.noExtensions,
 				noSkills: parsed.noSkills,
 				noPromptTemplates: parsed.noPromptTemplates,
 				noThemes: parsed.noThemes,
