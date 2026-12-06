@@ -6,7 +6,12 @@
 // parsed-body edge case, and the formatProviderError compose helper.
 
 import { describe, expect, it } from "vitest";
-import { formatProviderError, MAX_PROVIDER_ERROR_BODY_CHARS, normalizeProviderError } from "../src/utils/error-body.ts";
+import {
+	formatErrorMessageForDisplay,
+	formatProviderError,
+	MAX_PROVIDER_ERROR_BODY_CHARS,
+	normalizeProviderError,
+} from "../src/utils/error-body.ts";
 
 describe("normalizeProviderError", () => {
 	it("extracts status and body from a Mistral-shaped error", () => {
@@ -148,5 +153,73 @@ describe("formatProviderError", () => {
 		const norm = normalizeProviderError({ reason: "boom" });
 
 		expect(formatProviderError(norm)).toBe('{"reason":"boom"}');
+	});
+});
+
+describe("formatErrorMessageForDisplay", () => {
+	const premiumModeMessage =
+		"Claude Uncensored variants are not available in Premium Mode to avoid abuse detection by the stronger provider.";
+	const dualEnvelopeJson = JSON.stringify({
+		type: "error",
+		code: "model_not_allowed",
+		message: premiumModeMessage,
+		param: "model",
+		error: {
+			message: premiumModeMessage,
+			type: "invalid_request_error",
+			param: "model",
+			code: "model_not_allowed",
+		},
+	});
+
+	it("extracts just the message from the dual top-level and nested error JSON envelope", () => {
+		expect(formatErrorMessageForDisplay(dualEnvelopeJson)).toBe(premiumModeMessage);
+	});
+
+	it("extracts the message when prefixed with HTTP status, API Error, or Error:", () => {
+		expect(formatErrorMessageForDisplay(`400 ${dualEnvelopeJson}`)).toBe(premiumModeMessage);
+		expect(formatErrorMessageForDisplay(`400: ${dualEnvelopeJson}`)).toBe(premiumModeMessage);
+		expect(formatErrorMessageForDisplay(`API Error (400): ${dualEnvelopeJson}`)).toBe(premiumModeMessage);
+		expect(formatErrorMessageForDisplay(`Error: ${dualEnvelopeJson}`)).toBe(premiumModeMessage);
+	});
+
+	it("extracts the message from unwrapped OpenAI SDK error bodies and standard envelopes", () => {
+		const unwrappedOpenAI = JSON.stringify({
+			message: premiumModeMessage,
+			type: "invalid_request_error",
+			param: "model",
+			code: "model_not_allowed",
+		});
+		expect(formatErrorMessageForDisplay(`400: ${unwrappedOpenAI}`)).toBe(premiumModeMessage);
+		expect(formatErrorMessageForDisplay(`API Error (400): ${unwrappedOpenAI}`)).toBe(premiumModeMessage);
+
+		const anthropicEnvelope = JSON.stringify({
+			type: "error",
+			error: { type: "invalid_request_error", message: "Your credit balance is too low" },
+		});
+		expect(formatErrorMessageForDisplay(`400 ${anthropicEnvelope}`)).toBe("Your credit balance is too low");
+
+		const topLevelOnly = JSON.stringify({
+			type: "error",
+			code: "model_not_allowed",
+			message: "Model disabled",
+		});
+		expect(formatErrorMessageForDisplay(topLevelOnly)).toBe("Model disabled");
+	});
+
+	it("leaves plain text, invalid JSON, gateway string errors, and OpenRouter metadata untouched", () => {
+		expect(formatErrorMessageForDisplay("Request timed out.")).toBe("Request timed out.");
+		expect(formatErrorMessageForDisplay('403: {"error":"blocked by gateway WAF"}')).toBe(
+			'403: {"error":"blocked by gateway WAF"}',
+		);
+		const withMetadata = '403: {"message":"Provider returned error","code":403,"metadata":{"raw":"WAF blocked"}}';
+		expect(formatErrorMessageForDisplay(withMetadata)).toBe(withMetadata);
+		expect(formatErrorMessageForDisplay('{"status":"ok","message":"not an error"}')).toBe(
+			'{"status":"ok","message":"not an error"}',
+		);
+		expect(formatErrorMessageForDisplay('{"type":"error","message":"   "}')).toBe('{"type":"error","message":"   "}');
+		expect(formatErrorMessageForDisplay('{"type":"error","message":"truncated')).toBe(
+			'{"type":"error","message":"truncated',
+		);
 	});
 });

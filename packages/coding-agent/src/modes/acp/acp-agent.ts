@@ -18,7 +18,7 @@ import {
 	type ToolCallContent,
 } from "@agentclientprotocol/sdk";
 import type { BeforeToolCallContext, BeforeToolCallResult, ThinkingLevel } from "codeify-agent-core";
-import type { Api, AssistantMessage, Model } from "codeify-ai";
+import { type Api, type AssistantMessage, formatErrorMessageForDisplay, type Model } from "codeify-ai";
 import type { AgentSession, AgentSessionEvent } from "../../core/agent-session.ts";
 import { resolveToCwd } from "../../core/tools/path-utils.ts";
 import { historyUpdates, promptToInput, textBlock, toolResultContent } from "./acp-content.ts";
@@ -295,7 +295,7 @@ class AcpSession {
 				) {
 					this.notify({
 						sessionUpdate: "agent_message_chunk",
-						content: textBlock(`\n\nError: ${message.errorMessage}`),
+						content: textBlock(`\n\nError: ${formatErrorMessageForDisplay(message.errorMessage)}`),
 					});
 				}
 				const usage = this.session.getContextUsage();

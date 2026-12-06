@@ -16,6 +16,7 @@
 ### Fixed
 
 - Use the same bullet separator (`•`) between footer stats and extension status indicators instead of a middle dot (`·`).
+- Extract and display only the `message` field from structured provider JSON error envelopes instead of printing raw JSON payloads.
 
 ## [0.83.64] - 2026-12-01
 

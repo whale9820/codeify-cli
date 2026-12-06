@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Export `formatErrorMessageForDisplay` to extract the human-readable `message` from structured provider JSON error envelopes.
+
 ## [0.83.64] - 2026-12-01
 
 ## [0.83.63] - 2026-12-01

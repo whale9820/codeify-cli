@@ -6,7 +6,13 @@
  * - `codeify --mode json "prompt"` - JSON event stream
  */
 
-import { type AssistantMessage, buildCitationSources, type ImageContent, renderInlineCitations } from "codeify-ai";
+import {
+	type AssistantMessage,
+	buildCitationSources,
+	formatErrorMessageForDisplay,
+	type ImageContent,
+	renderInlineCitations,
+} from "codeify-ai";
 import type { AgentSessionRuntime } from "../core/agent-session-runtime.ts";
 import { emitSessionShutdownEvent } from "../core/extensions/index.ts";
 import { flushRawStdout, writeRawStdout } from "../core/output-guard.ts";
@@ -131,7 +137,10 @@ export async function runPrintMode(runtimeHost: AgentSessionRuntime, options: Pr
 					.join("");
 				if (output) writeRawStdout(`${output}\n`);
 				if (assistantMsg.stopReason === "error" || assistantMsg.stopReason === "aborted") {
-					console.error(assistantMsg.errorMessage || `Request ${assistantMsg.stopReason}`);
+					const displayError = assistantMsg.errorMessage
+						? formatErrorMessageForDisplay(assistantMsg.errorMessage)
+						: undefined;
+					console.error(displayError || `Request ${assistantMsg.stopReason}`);
 					exitCode = 1;
 				}
 			}

@@ -125,3 +125,46 @@ export function safeJsonStringify(value: unknown): string {
 		return String(value);
 	}
 }
+
+const STRUCTURED_ERROR_PREFIX =
+	/^(?:(?:Error:\s*)?(?:API Error\s*\(\d{3}\):\s*|(?:HTTP(?: status)?\s+)?\d{3}:?\s+)?)(\{[\s\S]*\})$/u;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function nonEmptyTrimmedString(value: unknown): string | undefined {
+	if (typeof value !== "string") return undefined;
+	const trimmed = value.trim();
+	return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function extractStructuredErrorMessage(parsed: unknown): string | undefined {
+	if (!isRecord(parsed) || parsed.metadata !== undefined) return undefined;
+	if (isRecord(parsed.error)) {
+		if (parsed.error.metadata !== undefined) return undefined;
+		const nested = nonEmptyTrimmedString(parsed.error.message);
+		if (nested) return nested;
+	}
+	if (typeof parsed.type === "string" && /error$/iu.test(parsed.type)) {
+		return nonEmptyTrimmedString(parsed.message);
+	}
+	return undefined;
+}
+
+/**
+ * Extract the human-readable `message` from structured provider JSON error
+ * envelopes (optionally prefixed with an HTTP status or `API Error (<status>):`),
+ * returning the original string unchanged when it does not match.
+ */
+export function formatErrorMessageForDisplay(errorMessage: string): string {
+	const trimmed = errorMessage.trim();
+	const match = STRUCTURED_ERROR_PREFIX.exec(trimmed);
+	if (!match) return errorMessage;
+	try {
+		const parsed: unknown = JSON.parse(match[1]);
+		return extractStructuredErrorMessage(parsed) ?? errorMessage;
+	} catch {
+		return errorMessage;
+	}
+}

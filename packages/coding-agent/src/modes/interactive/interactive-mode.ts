@@ -15,6 +15,7 @@ import {
 	type AuthEvent,
 	type AuthPrompt,
 	buildCitationSources,
+	formatErrorMessageForDisplay,
 	isMalformedJsonError,
 	isReconnectableProviderError,
 	isSafeguardBlock,
@@ -2328,7 +2329,9 @@ export class InteractiveMode {
 								content: [
 									{
 										type: "text",
-										text: isMalformedJsonError(errorMessage) ? NETWORK_UNSTABLE_ERROR_MESSAGE : errorMessage,
+										text: isMalformedJsonError(errorMessage)
+											? NETWORK_UNSTABLE_ERROR_MESSAGE
+											: formatErrorMessageForDisplay(errorMessage),
 									},
 								],
 								isError: true,
@@ -2486,7 +2489,9 @@ export class InteractiveMode {
 						this.showError(event.errorMessage);
 					} else {
 						this.chatContainer.addChild(new Spacer(1));
-						this.chatContainer.addChild(new Text(theme.fg("error", event.errorMessage), 1, 0));
+						this.chatContainer.addChild(
+							new Text(theme.fg("error", formatErrorMessageForDisplay(event.errorMessage)), 1, 0),
+						);
 					}
 				}
 				void this.flushCompactionQueue({ willRetry: event.willRetry });
@@ -2520,7 +2525,9 @@ export class InteractiveMode {
 				if (!event.success) {
 					const finalError = event.finalError || "Unknown error";
 					if (!isMalformedJsonError(finalError) && finalError !== NETWORK_UNSTABLE_ERROR_MESSAGE) {
-						this.showError(`Retry failed after ${event.attempt} attempts: ${finalError}`);
+						this.showError(
+							`Retry failed after ${event.attempt} attempts: ${formatErrorMessageForDisplay(finalError)}`,
+						);
 					}
 				}
 				this.ui.requestRender();
@@ -2765,7 +2772,9 @@ export class InteractiveMode {
 								content: [
 									{
 										type: "text",
-										text: isMalformedJsonError(errorMessage) ? NETWORK_UNSTABLE_ERROR_MESSAGE : errorMessage,
+										text: isMalformedJsonError(errorMessage)
+											? NETWORK_UNSTABLE_ERROR_MESSAGE
+											: formatErrorMessageForDisplay(errorMessage),
 									},
 								],
 								isError: true,
@@ -3555,7 +3564,7 @@ export class InteractiveMode {
 		this.chatContainer.addChild(
 			isMalformedJsonError(errorMessage)
 				? new ErrorDetailsComponent(errorMessage)
-				: new Text(theme.fg("error", `Error: ${errorMessage}`), 1, 0),
+				: new Text(theme.fg("error", `Error: ${formatErrorMessageForDisplay(errorMessage)}`), 1, 0),
 		);
 		this.ui.requestRender();
 	}

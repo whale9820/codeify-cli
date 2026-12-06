@@ -1,3 +1,4 @@
+import { formatErrorMessageForDisplay } from "codeify-ai";
 import {
 	type Component,
 	Container,
@@ -787,7 +788,7 @@ class TreeList implements Component {
 					} else if (msgWithContent.stopReason === "aborted") {
 						result = theme.fg("success", "assistant: ") + theme.fg("muted", "(aborted)");
 					} else if (msgWithContent.errorMessage) {
-						const errMsg = normalize(msgWithContent.errorMessage).slice(0, 80);
+						const errMsg = normalize(formatErrorMessageForDisplay(msgWithContent.errorMessage)).slice(0, 80);
 						result = theme.fg("success", "assistant: ") + theme.fg("error", errMsg);
 					} else {
 						result = theme.fg("success", "assistant: ") + theme.fg("muted", "(no content)");

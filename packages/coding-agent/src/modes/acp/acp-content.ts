@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { ContentBlock, SessionUpdate, ToolCallContent } from "@agentclientprotocol/sdk";
 import type { AgentMessage } from "codeify-agent-core";
-import type { ImageContent, TextContent } from "codeify-ai";
+import { formatErrorMessageForDisplay, type ImageContent, type TextContent } from "codeify-ai";
 import { toolKind, toolLocations, toolTitle } from "./acp-tools.ts";
 
 export interface PromptInput {
@@ -105,7 +105,7 @@ export function historyUpdates(messages: readonly AgentMessage[], cwd: string): 
 			if (message.stopReason === "error" && message.errorMessage) {
 				updates.push({
 					sessionUpdate: "agent_message_chunk",
-					content: textBlock(`\n\nError: ${message.errorMessage}`),
+					content: textBlock(`\n\nError: ${formatErrorMessageForDisplay(message.errorMessage)}`),
 				});
 			}
 		} else if (message.role === "toolResult") {
