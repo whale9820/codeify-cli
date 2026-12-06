@@ -117,12 +117,11 @@ export class FooterComponent implements Component {
 		const innerWidth = Math.max(1, width - margin.length * 2);
 		const minPadding = 2;
 		const rightWidth = visibleWidth(rightSide);
-		const leftBase = [theme.fg("dim", pwd)];
-		if (taskSuffix) leftBase.push(theme.fg("accent", taskSuffix));
-		if (sessionName) leftBase.push(theme.fg("dim", sessionName));
-		const left =
-			leftBase.join(theme.fg("dim", " • ")) +
-			(indicatorParts.length > 0 ? theme.fg("dim", " · ") + indicatorParts.join(theme.fg("dim", " · ")) : "");
+		const leftParts = [theme.fg("dim", pwd)];
+		if (taskSuffix) leftParts.push(theme.fg("accent", taskSuffix));
+		if (sessionName) leftParts.push(theme.fg("dim", sessionName));
+		leftParts.push(...indicatorParts);
+		const left = leftParts.join(theme.fg("dim", " • "));
 		const availableForLeft = innerWidth - rightWidth - minPadding;
 
 		if (availableForLeft < 1) {

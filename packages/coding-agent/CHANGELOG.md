@@ -13,6 +13,10 @@
 - Run auto-compaction between tool batches: when a response ending in tool calls pushes context past the threshold, compaction runs before the next request in the same run instead of waiting for the run to end.
 - Reject 3 consecutive `background_task` `output` calls on a running task with `"Stop continuously polling and naturally wait for the task to end."` for a 1-minute cooldown instead of returning output.
 
+### Fixed
+
+- Use the same bullet separator (`•`) between footer stats and extension status indicators instead of a middle dot (`·`).
+
 ## [0.83.64] - 2026-12-01
 
 ## [0.83.63] - 2026-12-01

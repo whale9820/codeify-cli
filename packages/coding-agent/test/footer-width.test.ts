@@ -89,11 +89,14 @@ function createSession(options: {
 	return session as unknown as AgentSession;
 }
 
-function createFooterData(providerCount: number): ReadonlyFooterDataProvider {
+function createFooterData(
+	providerCount: number,
+	extensionStatuses: ReadonlyMap<string, string> = new Map(),
+): ReadonlyFooterDataProvider {
 	const provider = {
 		getGitBranch: () => "main",
 		getAvailableProviderCount: () => providerCount,
-		getExtensionStatuses: () => new Map<string, string>(),
+		getExtensionStatuses: () => extensionStatuses,
 		onBranchChange: (callback: () => void) => {
 			void callback;
 			return () => {};
@@ -203,6 +206,20 @@ describe("FooterComponent width handling", () => {
 		expect(lines).toHaveLength(1);
 		expect(lines[0]).toContain("/tmp/project (main) • test • 0.0 tps • 2 tasks");
 		expect(lines[0].trimEnd().endsWith("test-model")).toBe(true);
+	});
+
+	it("uses the same bullet separator for extension statuses", () => {
+		const session = createSession({ sessionName: "", modelId: "gpt-test" });
+		const statuses = new Map([
+			["ext-a", "ponytail: FULL"],
+			["ext-b", "ready"],
+		]);
+		const footer = new FooterComponent(session, createFooterData(1, statuses));
+
+		const lines = footer.render(100).map((line) => stripAnsi(line));
+		expect(lines).toHaveLength(1);
+		expect(lines[0]).toContain("/tmp/project (main) • test • 0.0 tps • ponytail: FULL • ready");
+		expect(lines[0]).not.toContain("·");
 	});
 
 	it("truncates the directory before the model on narrow terminals", () => {
