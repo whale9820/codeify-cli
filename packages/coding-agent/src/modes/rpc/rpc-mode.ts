@@ -390,6 +390,17 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 			case "get_commands": {
 				const commands: RpcSlashCommand[] = [];
 
+				if (session.extensionRunner) {
+					for (const extCommand of session.extensionRunner.getRegisteredCommands()) {
+						commands.push({
+							name: extCommand.name,
+							description: extCommand.description,
+							source: "extension",
+							sourceInfo: extCommand.sourceInfo,
+						});
+					}
+				}
+
 				for (const template of session.promptTemplates) {
 					commands.push({
 						name: template.name,
