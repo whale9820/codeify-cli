@@ -16,7 +16,9 @@ import {
 	type AuthPrompt,
 	buildCitationSources,
 	formatErrorMessageForDisplay,
+	isContextOverflow,
 	isMalformedJsonError,
+	isPermanentProviderError,
 	isReconnectableProviderError,
 	isSafeguardBlock,
 	NETWORK_UNSTABLE_ERROR_MESSAGE,
@@ -75,8 +77,10 @@ import {
 	buildGoalContinuationPrompt,
 	buildGoalStallPrompt,
 	buildGoalStartPrompt,
+	GOAL_ERROR_BACKOFF_MAX_MS,
 	type Goal,
 	MAX_GOAL_CONTINUATIONS,
+	MAX_GOAL_ERRORS,
 	MAX_GOAL_STALLS,
 } from "../../core/goal.ts";
 import { configureHttpDispatcher, formatHttpIdleTimeoutMs } from "../../core/http-dispatcher.ts";
@@ -406,6 +410,7 @@ export class InteractiveMode {
 
 	// Auto-retry state
 	private retryEscapeHandler?: () => void;
+	private goalRetryAbortController?: AbortController;
 
 	// Messages queued while compaction is running
 	private compactionQueuedMessages: CompactionQueuedMessage[] = [];
@@ -2169,6 +2174,7 @@ export class InteractiveMode {
 
 		switch (event.type) {
 			case "agent_start":
+				this.cancelGoalRetry();
 				this.pendingTools.clear();
 				if (this.settingsManager.getShowTerminalProgress()) {
 					this.ui.terminal.setProgress(true);
@@ -2433,6 +2439,7 @@ export class InteractiveMode {
 				break;
 
 			case "goal_updated":
+				this.cancelGoalRetry();
 				if (event.goal?.status === "complete") {
 					this.showStatus(`Goal complete: ${event.goal.summary ?? event.goal.objective}`);
 				} else if (event.goal?.status === "paused" && event.goal.summary) {
@@ -2503,6 +2510,9 @@ export class InteractiveMode {
 				// Set up escape to abort retry
 				this.retryEscapeHandler = this.defaultEditor.onEscape;
 				this.defaultEditor.onEscape = () => {
+					if (this.session.pauseGoal()) {
+						this.showStatus("Goal paused after interruption. Use /goal resume to continue.");
+					}
 					this.session.abortRetry();
 				};
 				this.showStatusIndicator(
@@ -3376,7 +3386,60 @@ export class InteractiveMode {
 		}
 	}
 
+	private cancelGoalRetry(): void {
+		this.goalRetryAbortController?.abort();
+		this.goalRetryAbortController = undefined;
+	}
+
+	private async waitForGoalErrorRetry(
+		attempt: number,
+		delayMs: number,
+	): Promise<"ready" | "cancelled" | "interrupted"> {
+		if (delayMs <= 0) return "ready";
+		const controller = new AbortController();
+		this.goalRetryAbortController = controller;
+		let interrupted = false;
+		const previousEscape = this.defaultEditor.onEscape;
+		const escapeHandler = () => {
+			interrupted = true;
+			controller.abort();
+		};
+		this.defaultEditor.onEscape = escapeHandler;
+		this.showStatusIndicator(new RetryStatusIndicator(this.ui, attempt, MAX_GOAL_ERRORS, delayMs));
+		this.ui.requestRender();
+		try {
+			await new Promise<void>((resolve) => {
+				if (controller.signal.aborted) {
+					resolve();
+					return;
+				}
+				const timer = setTimeout(resolve, delayMs);
+				controller.signal.addEventListener(
+					"abort",
+					() => {
+						clearTimeout(timer);
+						resolve();
+					},
+					{ once: true },
+				);
+			});
+		} finally {
+			if (this.defaultEditor.onEscape === escapeHandler) {
+				this.defaultEditor.onEscape = previousEscape;
+			}
+			this.clearStatusIndicator("retry");
+			if (this.goalRetryAbortController === controller) {
+				this.goalRetryAbortController = undefined;
+			}
+			this.ui.requestRender();
+		}
+		if (interrupted) return "interrupted";
+		if (controller.signal.aborted) return "cancelled";
+		return "ready";
+	}
+
 	private async continueGoal(options: { resumed?: boolean } = {}): Promise<void> {
+		this.cancelGoalRetry();
 		const goal = this.session.getGoal();
 		if (!goal || goal.status !== "active") return;
 		if (this.session.isStreaming || this.session.isCompacting || this.session.pendingMessageCount > 0) return;
@@ -3384,15 +3447,57 @@ export class InteractiveMode {
 		const messages = this.session.messages;
 		const last = messages.at(-1);
 		if (last?.role === "assistant" && !options.resumed) {
-			const reason = (last as AssistantMessage).stopReason;
-			if (reason === "aborted" || reason === "error") {
+			const assistant = last as AssistantMessage;
+			if (assistant.stopReason === "aborted") {
 				this.session.pauseGoal();
-				if (isSafeguardBlock((last as AssistantMessage).errorMessage)) {
+				this.showStatus("Goal paused after interruption. Use /goal resume to continue.");
+				return;
+			}
+			if (assistant.stopReason === "error") {
+				if (isSafeguardBlock(assistant.errorMessage)) {
+					this.session.pauseGoal();
 					this.showWarning(
 						"Goal paused: model safeguards blocked the last response. Rephrase, /revert, or switch models.",
 					);
-				} else {
-					this.showStatus("Goal paused after interruption. Use /goal resume to continue.");
+					return;
+				}
+				if (
+					isContextOverflow(assistant, this.session.model?.contextWindow ?? 0) ||
+					isPermanentProviderError(assistant)
+				) {
+					this.session.pauseGoal();
+					this.showWarning("Goal paused after non-recoverable error. Use /goal resume to continue.");
+					return;
+				}
+				if (goal.errors >= MAX_GOAL_ERRORS) {
+					this.session.pauseGoal();
+					this.showWarning(
+						`Goal paused after ${MAX_GOAL_ERRORS} consecutive errors. Use /goal resume to continue.`,
+					);
+					return;
+				}
+				const delayMs = Math.min(
+					this.settingsManager.getRetrySettings().baseDelayMs * 2 ** goal.errors,
+					GOAL_ERROR_BACKOFF_MAX_MS,
+				);
+				const waitResult = await this.waitForGoalErrorRetry(goal.errors + 1, delayMs);
+				if (waitResult === "interrupted") {
+					if (this.session.pauseGoal()) {
+						this.showStatus("Goal paused after interruption. Use /goal resume to continue.");
+					}
+					return;
+				}
+				if (waitResult === "cancelled") return;
+				const currentGoal = this.session.getGoal();
+				if (!currentGoal || currentGoal.status !== "active") return;
+				if (this.session.isStreaming || this.session.isCompacting || this.session.pendingMessageCount > 0) return;
+
+				this.session.recordGoalError();
+				try {
+					await this.session.prompt(buildGoalContinuationPrompt(currentGoal));
+				} catch (error: unknown) {
+					this.session.pauseGoal();
+					this.showError(error instanceof Error ? error.message : "Goal continuation failed");
 				}
 				return;
 			}
@@ -5695,6 +5800,7 @@ export class InteractiveMode {
 	}
 
 	stop(): void {
+		this.cancelGoalRetry();
 		if (this.settingsManager.getShowTerminalProgress()) {
 			this.ui.terminal.setProgress(false);
 		}

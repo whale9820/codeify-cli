@@ -779,6 +779,14 @@ export class AgentSession {
 					});
 					this._retryAttempt = 0;
 				}
+				if (
+					assistantMsg.stopReason !== "error" &&
+					assistantMsg.stopReason !== "aborted" &&
+					this._goal?.status === "active" &&
+					this._goal.errors > 0
+				) {
+					this._goal = { ...this._goal, errors: 0 };
+				}
 			}
 		}
 	};
@@ -3245,7 +3253,7 @@ export class AgentSession {
 
 	resumeGoal(): boolean {
 		if (this._goal?.status !== "paused") return false;
-		this._goal = { ...this._goal, status: "active", continuations: 0, stalls: 0, summary: undefined };
+		this._goal = { ...this._goal, status: "active", continuations: 0, stalls: 0, errors: 0, summary: undefined };
 		this._emit({ type: "goal_updated", goal: this._goal });
 		return true;
 	}
@@ -3275,6 +3283,15 @@ export class AgentSession {
 			...this._goal,
 			continuations: this._goal.continuations + 1,
 			stalls: stalled ? this._goal.stalls + 1 : 0,
+			errors: 0,
+		};
+	}
+
+	recordGoalError(): void {
+		if (this._goal?.status !== "active") return;
+		this._goal = {
+			...this._goal,
+			errors: this._goal.errors + 1,
 		};
 	}
 

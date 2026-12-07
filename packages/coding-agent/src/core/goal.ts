@@ -5,14 +5,17 @@ export interface Goal {
 	status: GoalStatus;
 	continuations: number;
 	stalls: number;
+	errors: number;
 	summary?: string;
 }
 
 export const MAX_GOAL_CONTINUATIONS = 50;
 export const MAX_GOAL_STALLS = 3;
+export const MAX_GOAL_ERRORS = 5;
+export const GOAL_ERROR_BACKOFF_MAX_MS = 30_000;
 
 export function createGoal(objective: string): Goal {
-	return { objective, status: "active", continuations: 0, stalls: 0 };
+	return { objective, status: "active", continuations: 0, stalls: 0, errors: 0 };
 }
 
 export function buildGoalStartPrompt(goal: Goal): string {

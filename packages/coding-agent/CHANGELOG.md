@@ -17,6 +17,7 @@
 
 - Use the same bullet separator (`•`) between footer stats and extension status indicators instead of a middle dot (`·`).
 - Extract and display only the `message` field from structured provider JSON error envelopes instead of printing raw JSON payloads.
+- Keep active `/goal` sessions continuing with backoff after transient provider errors (such as `No reply was received after a long waiting time`) instead of pausing on the first failure; pause only on user interruption, safeguard blocks, non-recoverable client/quota/overflow errors, or repeated consecutive errors.
 
 ## [0.83.64] - 2026-12-01
 

@@ -18,6 +18,7 @@ const NON_RETRYABLE_PROVIDER_LIMIT_ERROR_PATTERN = buildProviderErrorPattern([
 	// Generic quota/budget/billing exhaustion. `insufficient_quota` is OpenAI's
 	// quota/billing error code; the other strings cover common gateway wording.
 	"insufficient_quota",
+	"insufficient[_ ]balance",
 	"out of budget",
 	"quota exceeded",
 	"billing",
@@ -43,6 +44,7 @@ const HTTP_STATUS_PATTERN =
 	/^(?:Error:\s*)?(?:(?:API Error\s*\(|HTTP(?: status)?\s+|Request failed with status code\s+))?([45]\d{2})(?=[\s:)]|$)/i;
 const REQUEST_TIMED_OUT_PATTERN = /request timed out/i;
 const NO_OUTPUT_WITHIN_30S_PATTERN = /no output within 30s/i;
+const NO_REPLY_RECEIVED_PATTERN = /no reply was received/i;
 // The gateway envelopes every upstream failure as `upstream_error: ...`; match only the
 // listed transient transport errors so other upstream failures are not retried.
 const UPSTREAM_ERROR_PATTERN = /upstream_error\s*:\s*(?:connection reset|timeout)\b/i;
@@ -60,6 +62,7 @@ export function isReconnectableProviderError(errorMessage: string): boolean {
 		status >= 500 ||
 		REQUEST_TIMED_OUT_PATTERN.test(errorMessage) ||
 		NO_OUTPUT_WITHIN_30S_PATTERN.test(errorMessage) ||
+		NO_REPLY_RECEIVED_PATTERN.test(errorMessage) ||
 		UPSTREAM_ERROR_PATTERN.test(errorMessage) ||
 		UPSTREAM_STREAM_READ_ERROR_PATTERN.test(errorMessage) ||
 		UPSTREAM_HTTP2_STREAM_ERROR_PATTERN.test(errorMessage) ||
@@ -100,6 +103,7 @@ const RETRYABLE_PROVIDER_ERROR_PATTERN = buildProviderErrorPattern([
 	"socket hang up",
 	"socket connection was closed",
 	"timed? out",
+	"no reply was received",
 	"\\b(?:request|connection|stream|socket|read|connect)[_ -]timeout\\b",
 	"^(?:[\\w]*Error:\\s*)?terminated(?:\\b|$)",
 
@@ -295,4 +299,16 @@ export function isRetryableAssistantError(message: AssistantMessage): boolean {
 		isReconnectableProviderError(errorMessage) ||
 		RETRYABLE_PROVIDER_ERROR_PATTERN.test(errorMessage)
 	);
+}
+
+/**
+ * Classifies whether a failed assistant message is a deterministic client,
+ * account, quota, or policy error that cannot recover on retry.
+ */
+export function isPermanentProviderError(message: AssistantMessage): boolean {
+	if (message.stopReason !== "error" || !message.errorMessage) return false;
+	const errorMessage = message.errorMessage;
+	if (isSafeguardBlock(errorMessage) || NON_RETRYABLE_PROVIDER_LIMIT_ERROR_PATTERN.test(errorMessage)) return true;
+	const status = Number(HTTP_STATUS_PATTERN.exec(errorMessage)?.[1]);
+	return status >= 400 && status < 500 && status !== 408 && !isRetryableAssistantError(message);
 }

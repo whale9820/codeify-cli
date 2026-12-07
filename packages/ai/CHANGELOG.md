@@ -5,6 +5,11 @@
 ### Added
 
 - Export `formatErrorMessageForDisplay` to extract the human-readable `message` from structured provider JSON error envelopes.
+- Export `isPermanentProviderError` to classify deterministic client, account, quota, and safeguard failures separately from transient errors.
+
+### Fixed
+
+- Retry provider errors reporting `No reply was received` (for example `No reply was received after a long waiting time. Try again or start a new session.`) using the reconnect retry budget.
 
 ## [0.83.64] - 2026-12-01
 

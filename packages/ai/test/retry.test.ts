@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fauxAssistantMessage } from "../src/providers/faux.ts";
 import {
+	isPermanentProviderError,
 	isReconnectableProviderError,
 	isRetryableAssistantError,
 	type RetryPolicy,
@@ -96,6 +97,8 @@ describe("provider retry classification", () => {
 		"500 status code (no body)",
 		"Request timed out.",
 		"Error: Request timed out.",
+		"No reply was received after a long waiting time. Try again or start a new session.",
+		'Error: {"error":{"message":"No reply was received after a long waiting time. Try again or start a new session."}}',
 		"no output within 30s",
 		"Error: no output within 30s",
 		"upstream_error: connection reset",
@@ -151,8 +154,49 @@ describe("provider retry classification", () => {
 		"API Error (429): overloaded_error",
 		"408 Request Timeout",
 		"408 request_timeout",
+		"408: No reply was received after a long waiting time. Try again or start a new session.",
 	])("retries 408/429 only when the body names a listed transient condition: %s", (errorMessage) => {
 		expect(isRetryableAssistantError(fauxAssistantMessage("", { stopReason: "error", errorMessage }))).toBe(true);
+	});
+
+	it("classifies permanent vs recoverable provider errors", () => {
+		for (const errorMessage of [
+			"Blocked by model safeguards: policy",
+			"401 Unauthorized",
+			"API Error (403): Forbidden",
+			"400 invalid_request_error: bad parameter",
+			"404 model not found",
+			"429 quota exceeded",
+			'Error: 429: {"error":{"type":"insufficient_balance","message":"Insufficient balance"}}',
+			"Insufficient balance",
+			"429 status code (no body)",
+		]) {
+			expect(
+				isPermanentProviderError(fauxAssistantMessage("", { stopReason: "error", errorMessage })),
+				errorMessage,
+			).toBe(true);
+		}
+
+		for (const errorMessage of [
+			"No reply was received after a long waiting time. Try again or start a new session.",
+			"Request timed out.",
+			"504 Gateway Timeout",
+			"429 too many requests",
+			"408 status code (no body)",
+			"overloaded_error",
+			"network unstable please try again",
+			"Temporary upstream interruption",
+		]) {
+			expect(
+				isPermanentProviderError(fauxAssistantMessage("", { stopReason: "error", errorMessage })),
+				errorMessage,
+			).toBe(false);
+		}
+
+		expect(isPermanentProviderError(fauxAssistantMessage("ok"))).toBe(false);
+		expect(
+			isPermanentProviderError(fauxAssistantMessage("", { stopReason: "aborted", errorMessage: "Aborted" })),
+		).toBe(false);
 	});
 
 	it("classifies assistant error messages", () => {
