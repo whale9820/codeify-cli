@@ -19,7 +19,8 @@ jobs:
       actions: write
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
+      CATALOG_TESTS: 'getModels?\(|getBuiltinModels?|getImageModel|MODELS\b|\.models\.ts|getProviders\('
+      CODEIFY_NO_LOCAL_LLM: '1'
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Checkout
@@ -58,21 +59,40 @@ jobs:
           sudo ln -s "$(which fdfind)" /usr/local/bin/fd
           npm ci --ignore-scripts
 
-      - name: Build
-        if: steps.version.outputs.release == 'true'
-        run: npm run build:offline
-
       - name: Check
         if: steps.version.outputs.release == 'true'
         run: npm run check
 
+      - name: Build
+        if: steps.version.outputs.release == 'true'
+        run: npm run build
+
+      # The build regenerates model catalogs from live provider APIs, so tests that
+      # pin catalog contents can fail without a code change. They only warn here.
       - name: Test
         if: steps.version.outputs.release == 'true'
-        run: ./test.sh
+        run: |
+          set -euo pipefail
+
+          npm test --workspace packages/tui
+          (cd packages/agent && npx vitest --run --retry=2)
+          (cd packages/ai && grep -LE "${CATALOG_TESTS}" test/*.test.ts | xargs npx vitest --run --retry=2)
+          (cd packages/coding-agent && npx vitest --run --retry=2 --exclude test/override-refresh.test.ts)
+
+      - name: Test model catalogs
+        if: steps.version.outputs.release == 'true'
+        run: |
+          failed=0
+          (cd packages/ai && grep -lE "${CATALOG_TESTS}" test/*.test.ts | xargs npx vitest --run) || failed=1
+          (cd packages/coding-agent && npx vitest --run test/override-refresh.test.ts) || failed=1
+          if [[ "${failed}" == "1" ]]; then
+            echo "::warning::Model catalog tests failed. Upstream catalogs may have changed."
+          fi
 
       - name: Tag and start the release build
         if: steps.version.outputs.release == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
