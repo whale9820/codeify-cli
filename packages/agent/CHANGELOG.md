@@ -6,6 +6,10 @@
 
 - `shouldCompact` triggers at `thresholdPercent` (default `80`) of the context window; `CompactionSettings` gains `thresholdPercent` and `reserveTokens` only budgets summary generation.
 
+### Fixed
+
+- Never replace history with a cut-off or empty summary. Compaction and branch summaries that hit the output token limit, come back empty, or keep failing with malformed JSON are requested once more without reasoning and with the model's full output limit; if that also fails, the history is kept and the actual provider error is shown instead of `network unstable please try again`.
+
 ## [0.83.64] - 2026-12-01
 
 ## [0.83.63] - 2026-12-01

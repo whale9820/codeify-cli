@@ -6,7 +6,7 @@
  */
 
 import type { AgentMessage, StreamFn, ThinkingLevel } from "codeify-agent-core";
-import { contentText, type RetryCallbacks, type RetryPolicy, retryAssistantCall } from "codeify-ai";
+import { combineUsage, completeSummaryCall, contentText, type RetryCallbacks, type RetryPolicy } from "codeify-ai";
 import type { AssistantMessage, Context, Model, SimpleStreamOptions, Usage } from "codeify-ai/compat";
 import { completeSimple } from "codeify-ai/compat";
 import { convertToLlm } from "../messages.ts";
@@ -94,29 +94,6 @@ export interface CompactionResult<T = unknown> {
 	usage?: Usage;
 	/** Additional data for structured compaction. */
 	details?: T;
-}
-
-function combineUsage(first: Usage, second: Usage): Usage {
-	return {
-		input: first.input + second.input,
-		output: first.output + second.output,
-		cacheRead: first.cacheRead + second.cacheRead,
-		cacheWrite: first.cacheWrite + second.cacheWrite,
-		...(first.cacheWrite1h !== undefined || second.cacheWrite1h !== undefined
-			? { cacheWrite1h: (first.cacheWrite1h ?? 0) + (second.cacheWrite1h ?? 0) }
-			: {}),
-		...(first.reasoning !== undefined || second.reasoning !== undefined
-			? { reasoning: (first.reasoning ?? 0) + (second.reasoning ?? 0) }
-			: {}),
-		totalTokens: first.totalTokens + second.totalTokens,
-		cost: {
-			input: first.cost.input + second.cost.input,
-			output: first.cost.output + second.cost.output,
-			cacheRead: first.cost.cacheRead + second.cost.cacheRead,
-			cacheWrite: first.cost.cacheWrite + second.cost.cacheWrite,
-			total: first.cost.total + second.cost.total,
-		},
-	};
 }
 
 // ============================================================================
@@ -558,10 +535,10 @@ function createSummarizationOptions(
 
 /**
  * Shared choke point for every compaction/branch-summary summarization call. Wraps the
- * single LLM call in {@link retryAssistantCall} so transient stream drops (e.g.
+ * LLM call in {@link completeSummaryCall} so transient stream drops (e.g.
  * `terminated`, socket close) honor the configured retry policy instead of failing
- * the whole compaction on the first attempt. Deterministic errors and aborts return
- * immediately (see {@link retryAssistantCall}).
+ * the whole compaction on the first attempt. Cut-off, empty, and persistently malformed
+ * responses get one more attempt without reasoning and with the model's full output limit.
  */
 export async function completeSummarization(
 	model: Model<any>,
@@ -571,9 +548,11 @@ export async function completeSummarization(
 	retry?: RetryPolicy,
 	callbacks?: RetryCallbacks,
 ): Promise<AssistantMessage> {
-	const produce = async (): Promise<AssistantMessage> =>
-		streamFn ? (await streamFn(model, context, options)).result() : completeSimple(model, context, options);
-	return retryAssistantCall(produce, retry, options.signal, callbacks);
+	const produce = async (requestOptions: SimpleStreamOptions): Promise<AssistantMessage> =>
+		streamFn
+			? (await streamFn(model, context, requestOptions)).result()
+			: completeSimple(model, context, requestOptions);
+	return completeSummaryCall(produce, model, options, retry, callbacks);
 }
 
 /**

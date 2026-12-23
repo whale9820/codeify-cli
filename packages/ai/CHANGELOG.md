@@ -6,6 +6,7 @@
 
 - Export `formatErrorMessageForDisplay` to extract the human-readable `message` from structured provider JSON error envelopes.
 - Export `isPermanentProviderError` to classify deterministic client, account, quota, and safeguard failures separately from transient errors.
+- Export `completeSummaryCall`, which retries summary requests and rejects cut-off or empty results, and `combineUsage`.
 
 ### Fixed
 

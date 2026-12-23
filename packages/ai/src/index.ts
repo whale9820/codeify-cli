@@ -36,6 +36,7 @@ export * from "./utils/overflow.ts";
 export * from "./utils/retry.ts";
 export type { CitationSource } from "./utils/search-citations.ts";
 export { buildCitationSources, renderInlineCitations } from "./utils/search-citations.ts";
+export { combineUsage, completeSummaryCall } from "./utils/summary-call.ts";
 export { contentText } from "./utils/text.ts";
 export * from "./utils/typebox-helpers.ts";
 export { uuidv7 } from "./utils/uuid.ts";
