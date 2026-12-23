@@ -25,10 +25,11 @@ describe("session defaults", () => {
 				});
 				const provider = codeifyProvider();
 				const astra = provider.models![0];
+				const models = [{ ...astra, id: "gpt-5.6-sol" }, astra];
 				modelRuntime.registerProvider("codeify", {
 					...provider,
-					refreshModels: undefined,
-					models: [{ ...astra, id: "gpt-5.6-sol" }, astra],
+					refreshModels: async () => models,
+					models,
 				});
 				const settingsManager = SettingsManager.inMemory(
 					mode === "saved"

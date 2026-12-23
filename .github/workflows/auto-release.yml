@@ -1,0 +1,81 @@
+name: Auto Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read version
+        id: version
+        run: |
+          set -euo pipefail
+
+          tag="v$(node -p "require('./packages/coding-agent/package.json').version")"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          if git ls-remote --exit-code --tags "https://github.com/${GH_REPO}.git" "refs/tags/${tag}" > /dev/null; then
+            echo "::warning::${tag} already exists. Bump the version to release this push."
+            echo "release=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "release=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Setup Node.js
+        if: steps.version.outputs.release == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.version.outputs.release == 'true'
+        run: |
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y fd-find ripgrep
+          sudo ln -s "$(which fdfind)" /usr/local/bin/fd
+          npm ci --ignore-scripts
+
+      - name: Build
+        if: steps.version.outputs.release == 'true'
+        run: npm run build:offline
+
+      - name: Check
+        if: steps.version.outputs.release == 'true'
+        run: npm run check
+
+      - name: Test
+        if: steps.version.outputs.release == 'true'
+        run: ./test.sh
+
+      - name: Tag and start the release build
+        if: steps.version.outputs.release == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          gh api "repos/${GH_REPO}/git/refs" -f "ref=refs/tags/${TAG}" -f "sha=${GITHUB_SHA}" --silent
+          gh workflow run build-binaries.yml --ref main -f "tag=${TAG}"
