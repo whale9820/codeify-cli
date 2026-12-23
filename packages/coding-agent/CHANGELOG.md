@@ -9,6 +9,7 @@
 
 ### Changed
 
+- `codeify update` and the installer download the latest prebuilt GitHub Release, verify its checksum, and check that it runs before switching to it, instead of building `main` on the user's computer. They build from source only when no prebuilt release works or `CODEIFY_INSTALL_SOURCE=1` is set, and never replace a newer installed version with an older release.
 - Trigger auto-compaction at `compaction.thresholdPercent` (default `80`) of the model's context window instead of `contextWindow - reserveTokens`; `compaction.reserveTokens` now only budgets summary generation.
 - Run auto-compaction between tool batches: when a response ending in tool calls pushes context past the threshold, compaction runs before the next request in the same run instead of waiting for the run to end.
 - Reject 3 consecutive `background_task` `output` calls on a running task with `"Stop continuously polling and naturally wait for the task to end."` for a 1-minute cooldown instead of returning output.

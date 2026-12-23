@@ -7,7 +7,7 @@ import { getPackageDir, isBunBinary, VERSION } from "../config.ts";
 
 export const CODEIFY_INSTALLER_URL = "https://codeify.cc/install.cjs";
 export const CODEIFY_VERSION_URL =
-	"https://api.github.com/repos/whale9820/codeify-cli/contents/packages/coding-agent/package.json?ref=main";
+	"https://github.com/whale9820/codeify-cli/releases/latest/download/codeify-coding-agent-install-package.json";
 
 export interface CodeifyUpdateOptions {
 	installerUrl?: string;
@@ -37,7 +37,7 @@ function hasCompleteBuild(packageDir: string, currentVersion: string): boolean {
 
 async function fetchCloudVersion(fetchImpl: typeof globalThis.fetch, versionUrl: string): Promise<string> {
 	const response = await fetchImpl(versionUrl, {
-		headers: { accept: "application/vnd.github.raw", "cache-control": "no-cache" },
+		headers: { "cache-control": "no-cache" },
 		redirect: "follow",
 		signal: AbortSignal.timeout(30_000),
 	});
@@ -64,11 +64,12 @@ export async function runCodeifyUpdate(options: CodeifyUpdateOptions = {}): Prom
 	const currentVersion = options.currentVersion ?? VERSION;
 	const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 	const cloudVersion = await fetchCloudVersion(fetchImpl, versionUrl);
-	if (cloudVersion === currentVersion && hasCompleteBuild(options.packageDir ?? getPackageDir(), currentVersion)) {
+	const updateAvailable = isNewerVersion(cloudVersion, currentVersion);
+	if (!updateAvailable && hasCompleteBuild(options.packageDir ?? getPackageDir(), currentVersion)) {
 		console.log(`Codeify CLI ${currentVersion} is already up to date.`);
 		return;
 	}
-	if (cloudVersion === currentVersion) {
+	if (!updateAvailable) {
 		console.log(`Repairing Codeify CLI ${currentVersion} installation.`);
 	} else {
 		console.log(`Updating Codeify CLI ${currentVersion} to ${cloudVersion}.`);

@@ -67,8 +67,6 @@ jobs:
         if: steps.version.outputs.release == 'true'
         run: npm run build
 
-      # The build regenerates model catalogs from live provider APIs, so tests that
-      # pin catalog contents can fail without a code change. They only warn here.
       - name: Test
         if: steps.version.outputs.release == 'true'
         run: |
@@ -78,16 +76,6 @@ jobs:
           (cd packages/agent && npx vitest --run --retry=2)
           (cd packages/ai && grep -LE "${CATALOG_TESTS}" test/*.test.ts | xargs npx vitest --run --retry=2)
           (cd packages/coding-agent && npx vitest --run --retry=2 --exclude test/override-refresh.test.ts)
-
-      - name: Test model catalogs
-        if: steps.version.outputs.release == 'true'
-        run: |
-          failed=0
-          (cd packages/ai && grep -lE "${CATALOG_TESTS}" test/*.test.ts | xargs npx vitest --run) || failed=1
-          (cd packages/coding-agent && npx vitest --run test/override-refresh.test.ts) || failed=1
-          if [[ "${failed}" == "1" ]]; then
-            echo "::warning::Model catalog tests failed. Upstream catalogs may have changed."
-          fi
 
       - name: Tag and start the release build
         if: steps.version.outputs.release == 'true'
@@ -99,3 +87,13 @@ jobs:
 
           gh api "repos/${GH_REPO}/git/refs" -f "ref=refs/tags/${TAG}" -f "sha=${GITHUB_SHA}" --silent
           gh workflow run build-binaries.yml --ref main -f "tag=${TAG}"
+
+      - name: Test model catalogs
+        if: steps.version.outputs.release == 'true'
+        run: |
+          failed=0
+          (cd packages/ai && grep -lE "${CATALOG_TESTS}" test/*.test.ts | xargs npx vitest --run) || failed=1
+          (cd packages/coding-agent && npx vitest --run test/override-refresh.test.ts) || failed=1
+          if [[ "${failed}" == "1" ]]; then
+            echo "::warning::Model catalog tests failed. Upstream catalogs may have changed."
+          fi

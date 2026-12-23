@@ -72,7 +72,7 @@ describe("Codeify updater", () => {
 	it("uses the hosted Codeify installer by default", () => {
 		expect(CODEIFY_INSTALLER_URL).toBe("https://codeify.cc/install.cjs");
 		expect(CODEIFY_VERSION_URL).toBe(
-			"https://api.github.com/repos/whale9820/codeify-cli/contents/packages/coding-agent/package.json?ref=main",
+			"https://github.com/whale9820/codeify-cli/releases/latest/download/codeify-coding-agent-install-package.json",
 		);
 	});
 
@@ -140,6 +140,25 @@ describe("Codeify updater", () => {
 			expect(hosted.requests).toEqual(["/package.json", "/install.cjs"]);
 		},
 	);
+
+	it("does not downgrade when the latest release is older than the installed version", async () => {
+		const directory = await mkdtemp(join(tmpdir(), "codeify-update-test-"));
+		directories.push(directory);
+		const hosted = await serve({
+			"/package.json": { body: JSON.stringify({ version: "0.81.0" }), contentType: "application/json", status: 200 },
+		});
+		try {
+			await runCodeifyUpdate({
+				currentVersion: "0.81.1",
+				packageDir: directory,
+				installerUrl: `${hosted.baseUrl}/install.cjs`,
+				versionUrl: `${hosted.baseUrl}/package.json`,
+			});
+		} finally {
+			await hosted.close();
+		}
+		expect(hosted.requests).toEqual(["/package.json"]);
+	});
 
 	it("does not require a source-install marker for npm installations", async () => {
 		const directory = await mkdtemp(join(tmpdir(), "codeify-update-test-"));

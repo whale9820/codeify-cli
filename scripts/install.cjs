@@ -10,6 +10,7 @@ const {
 	mkdtempSync,
 	readFileSync,
 	readdirSync,
+	renameSync,
 	rmSync,
 	statSync,
 	symlinkSync,
@@ -33,6 +34,21 @@ const installHome =
 	(isWindows
 		? join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "CodeifyCLI")
 		: join(process.env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "codeify-cli"));
+const releasesUrl = process.env.CODEIFY_INSTALL_RELEASES_URL || `${repository.replace(/\.git$/u, "")}/releases`;
+const releasesHome = `${installHome}-releases`;
+const releaseAsset = {
+	"darwin-arm64": "codeify-darwin-arm64.tar.gz",
+	"darwin-x64": "codeify-darwin-x64.tar.gz",
+	"linux-arm64": "codeify-linux-arm64.tar.gz",
+	"linux-x64": "codeify-linux-x64.tar.gz",
+	"win32-arm64": "codeify-windows-arm64.zip",
+	"win32-x64": "codeify-windows-x64.zip",
+}[`${process.platform}-${process.arch}`];
+const buildFromSource =
+	!releaseAsset ||
+	process.env.CODEIFY_INSTALL_SOURCE === "1" ||
+	(!process.env.CODEIFY_INSTALL_RELEASES_URL &&
+		Boolean(process.env.CODEIFY_INSTALL_REPOSITORY || process.env.CODEIFY_INSTALL_ARCHIVE));
 const pathEntries = (process.env.PATH || "").split(delimiter).filter(Boolean);
 
 function canInstallTo(directory) {
@@ -144,7 +160,7 @@ const dim = (text) => paint("2", text);
 const green = (text) => paint("32", text);
 const red = (text) => paint("31", text);
 const cyan = (text) => paint("36", text);
-const totalSteps = 4;
+let totalSteps = 4;
 let stepNumber = 0;
 const installStarted = Date.now();
 
@@ -287,6 +303,158 @@ function updateSourceCheckout() {
 	run("git", [...args, "checkout", "--quiet", "-B", "main", "refs/remotes/origin/main"]);
 }
 
+function download(url, destination) {
+	const script =
+		'const{writeFile}=require("node:fs/promises");fetch(process.env.CODEIFY_DOWNLOAD_URL).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error("Download failed: "+r.status))).then(b=>writeFile(process.env.CODEIFY_DOWNLOAD_PATH,Buffer.from(b))).catch(e=>{console.error(e.message);process.exit(1)})';
+	try {
+		run(process.execPath, ["-e", script], undefined, true, {
+			CODEIFY_DOWNLOAD_URL: url,
+			CODEIFY_DOWNLOAD_PATH: destination,
+		});
+	} catch {
+		throw new Error(`Could not download ${url}`);
+	}
+}
+
+function expandArchive(archivePath, destination) {
+	const powershell = [
+		"$ErrorActionPreference='Stop'",
+		"$ProgressPreference='SilentlyContinue'",
+		"Expand-Archive -LiteralPath $env:CODEIFY_SOURCE_PATH -DestinationPath $env:CODEIFY_SOURCE_DESTINATION -Force",
+	].join("; ");
+	execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", powershell], {
+		env: { ...process.env, CODEIFY_SOURCE_DESTINATION: destination, CODEIFY_SOURCE_PATH: archivePath },
+		stdio: quietStdio,
+	});
+}
+
+function createLauncher(target, windowsCommand) {
+	mkdirSync(binDirectory, { recursive: true });
+
+	if (isWindows) {
+		const launcherPath = join(binDirectory, "codeify.cmd");
+		writeFileSync(launcherPath, `@echo off\r\n${windowsCommand} %*\r\n`, "ascii");
+		const powershell = [
+			"$bin=$env:CODEIFY_INSTALL_BIN",
+			"$current=[Environment]::GetEnvironmentVariable('Path','User')",
+			"$entries=@($current -split ';' | Where-Object { $_ })",
+			"if ($entries -notcontains $bin) { [Environment]::SetEnvironmentVariable('Path', ((@($entries) + $bin) -join ';'), 'User') }",
+		].join("; ");
+		execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", powershell], {
+			env: { ...process.env, CODEIFY_INSTALL_BIN: binDirectory },
+			stdio: quietStdio,
+		});
+	} else {
+		const launcherPath = join(binDirectory, "codeify");
+		if (existsSync(launcherPath)) {
+			if (lstatSync(launcherPath).isDirectory()) {
+				throw new Error(`${launcherPath} is a directory and cannot be replaced.`);
+			}
+		}
+		rmSync(launcherPath, { force: true });
+		chmodSync(target, 0o755);
+		symlinkSync(target, launcherPath);
+	}
+}
+
+function printCompletion(version, action) {
+	console.log("");
+	console.log(
+		`${green("\u2713")} ${bold(`Codeify CLI ${version}`)} ${action} ${dim(`in ${formatDuration(Date.now() - installStarted)}`)}`,
+	);
+	if (!pathEntries.includes(binDirectory)) {
+		console.log(isWindows ? "Restart your terminal to pick up the new PATH." : `Add ${binDirectory} to PATH first.`);
+	}
+	console.log(`Run: ${bold(cyan("codeify"))}`);
+}
+
+function isOlder(version, other) {
+	const left = version.split(".").map(Number);
+	const right = other.split(".").map(Number);
+	const index = left.findIndex((part, position) => part !== right[position]);
+	return index !== -1 && left[index] < right[index];
+}
+
+function installedVersions() {
+	const versions = existsSync(releasesHome) ? readdirSync(releasesHome) : [];
+	const sourceManifest = join(installHome, "packages", "coding-agent", "package.json");
+	if (existsSync(sourceManifest)) versions.push(JSON.parse(readFileSync(sourceManifest, "utf8")).version);
+	return versions.filter((version) => /^\d+\.\d+\.\d+$/u.test(version));
+}
+
+function releaseWorks(executable, version) {
+	try {
+		return run(executable, ["--version"], undefined, true).trim() === version;
+	} catch {
+		return false;
+	}
+}
+
+function installRelease() {
+	mkdirSync(releasesHome, { recursive: true });
+	const temporaryDirectory = mkdtempSync(join(releasesHome, ".download-"));
+	try {
+		const checksumsPath = join(temporaryDirectory, "SHA256SUMS");
+		download(`${releasesUrl}/latest/download/SHA256SUMS`, checksumsPath);
+		const checksums = readFileSync(checksumsPath, "utf8");
+		const version = /\scodeify-(\d+\.\d+\.\d+)-source\.tar\.gz$/mu.exec(checksums)?.[1];
+		const checksum = checksums
+			.split(/\r?\n/u)
+			.map((line) => line.split(/\s+/u))
+			.find((entry) => entry[1] === releaseAsset)?.[0];
+		if (!version || !checksum) throw new Error("The latest release has no build for this computer.");
+		const previousVersions = installedVersions();
+		if (previousVersions.some((previous) => isOlder(version, previous))) {
+			throw new Error(`The latest release (${version}) is older than the installed version.`);
+		}
+
+		console.log(`${bold(cyan("Codeify CLI"))} ${dim(previousVersions.length > 0 ? "update" : "install")}`);
+		const releaseDirectory = join(releasesHome, version);
+		console.log(dim(`  ${releaseDirectory}`));
+		console.log("");
+		totalSteps = 3;
+		const executableName = isWindows ? "codeify.exe" : "codeify";
+		const executable = join(releaseDirectory, executableName);
+		const archivePath = join(temporaryDirectory, releaseAsset);
+		const extractDirectory = join(temporaryDirectory, "release");
+		const reuse = existsSync(executable) && releaseWorks(executable, version);
+
+		task("Downloading Codeify CLI", "Downloaded Codeify CLI", () => {
+			if (reuse) return;
+			download(`${releasesUrl}/download/v${version}/${releaseAsset}`, archivePath);
+			const actual = require("node:crypto").createHash("sha256").update(readFileSync(archivePath)).digest("hex");
+			if (actual !== checksum) throw new Error(`Checksum mismatch for ${releaseAsset}.`);
+		});
+		task("Unpacking Codeify CLI", "Unpacked Codeify CLI", () => {
+			if (reuse) return;
+			mkdirSync(extractDirectory);
+			if (isWindows) expandArchive(archivePath, extractDirectory);
+			else run("tar", ["-xzf", archivePath, "-C", extractDirectory]);
+			const unpacked = isWindows ? extractDirectory : join(extractDirectory, "codeify");
+			if (!releaseWorks(join(unpacked, executableName), version)) {
+				throw new Error("The downloaded build does not run on this computer.");
+			}
+			rmSync(releaseDirectory, { force: true, recursive: true });
+			renameSync(unpacked, releaseDirectory);
+		});
+		task("Creating the codeify command", "Created the codeify command", () =>
+			createLauncher(executable, `"${executable}"`),
+		);
+
+		const releases = readdirSync(releasesHome)
+			.filter((entry) => /^\d+\.\d+\.\d+$/u.test(entry))
+			.sort((left, right) => (isOlder(left, right) ? 1 : -1));
+		for (const entry of releases.slice(2)) {
+			try {
+				rmSync(join(releasesHome, entry), { force: true, recursive: true });
+			} catch {}
+		}
+		printCompletion(version, previousVersions.length > 0 ? "updated" : "installed");
+	} finally {
+		rmSync(temporaryDirectory, { force: true, recursive: true });
+	}
+}
+
 function installWindowsArchive() {
 	mkdirSync(dirname(installHome), { recursive: true });
 	const temporaryDirectory = mkdtempSync(join(dirname(installHome), "codeify-download-"));
@@ -294,24 +462,8 @@ function installWindowsArchive() {
 	const extractDirectory = join(temporaryDirectory, "source");
 	mkdirSync(extractDirectory, { recursive: true });
 	try {
-		const downloadScript =
-			'const{writeFile}=require("node:fs/promises");fetch(process.env.CODEIFY_SOURCE_ARCHIVE).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error("Source download failed: "+r.status))).then(b=>writeFile(process.env.CODEIFY_SOURCE_PATH,Buffer.from(b)))';
-		execute(process.execPath, ["-e", downloadScript], {
-			env: { ...childEnv, CODEIFY_SOURCE_ARCHIVE: sourceArchive, CODEIFY_SOURCE_PATH: archivePath },
-			stdio: quietStdio,
-		});
-		const powershell = [
-			"$ErrorActionPreference='Stop'",
-			"Expand-Archive -LiteralPath $env:CODEIFY_SOURCE_PATH -DestinationPath $env:CODEIFY_SOURCE_DESTINATION -Force",
-		].join("; ");
-		execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", powershell], {
-			env: {
-				...process.env,
-				CODEIFY_SOURCE_DESTINATION: extractDirectory,
-				CODEIFY_SOURCE_PATH: archivePath,
-			},
-			stdio: quietStdio,
-		});
+		download(sourceArchive, archivePath);
+		expandArchive(archivePath, extractDirectory);
 		const sourceDirectories = readdirSync(extractDirectory)
 			.map((entry) => join(extractDirectory, entry))
 			.filter((entry) => statSync(entry).isDirectory());
@@ -326,6 +478,7 @@ function installWindowsArchive() {
 	}
 }
 
+function installFromSource() {
 const gitAvailable = commandAvailable("git", ["--version"]);
 verifyCommand(npmCommand, ["--version"], "npm is required.");
 
@@ -404,46 +557,12 @@ task("Building Codeify CLI", "Built Codeify CLI", () => {
 });
 
 const cliPath = join(installHome, "packages", "coding-agent", "dist", "cli.js");
-task("Creating the codeify command", "Created the codeify command", () => {
-	mkdirSync(binDirectory, { recursive: true });
-
-	if (isWindows) {
-		const launcherPath = join(binDirectory, "codeify.cmd");
-		writeFileSync(launcherPath, `@echo off\r\nnode.exe "${cliPath}" %*\r\n`, "ascii");
-		const powershell = [
-			"$bin=$env:CODEIFY_INSTALL_BIN",
-			"$current=[Environment]::GetEnvironmentVariable('Path','User')",
-			"$entries=@($current -split ';' | Where-Object { $_ })",
-			"if ($entries -notcontains $bin) { [Environment]::SetEnvironmentVariable('Path', ((@($entries) + $bin) -join ';'), 'User') }",
-		].join("; ");
-		execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", powershell], {
-			env: { ...process.env, CODEIFY_INSTALL_BIN: binDirectory },
-			stdio: quietStdio,
-		});
-	} else {
-		const launcherPath = join(binDirectory, "codeify");
-		if (existsSync(launcherPath)) {
-			if (lstatSync(launcherPath).isDirectory()) {
-				throw new Error(`${launcherPath} is a directory and cannot be replaced.`);
-			}
-			rmSync(launcherPath, { force: true });
-		}
-		chmodSync(cliPath, 0o755);
-		symlinkSync(cliPath, launcherPath);
-	}
-});
+task("Creating the codeify command", "Created the codeify command", () => createLauncher(cliPath, `node.exe "${cliPath}"`));
 
 const version = run(process.execPath, [cliPath, "--version"], installHome, true).trim();
 writeFileSync(completionPath, `${version}\n`, "utf8");
 
-console.log("");
-console.log(
-	`${green("\u2713")} ${bold(`Codeify CLI ${version}`)} ${updatingExisting ? "updated" : "installed"} ${dim(`in ${formatDuration(Date.now() - installStarted)}`)}`,
-);
-if (!pathEntries.includes(binDirectory)) {
-	console.log(isWindows ? "Restart your terminal to pick up the new PATH." : `Add ${binDirectory} to PATH first.`);
-}
-console.log(`Run: ${bold(cyan("codeify"))}`);
+printCompletion(version, updatingExisting ? "updated" : "installed");
 
 installSucceeded = true;
 } catch (error) {
@@ -452,3 +571,19 @@ installSucceeded = true;
 	}
 	throw error;
 }
+}
+
+let releaseInstalled = false;
+if (!buildFromSource) {
+	try {
+		installRelease();
+		releaseInstalled = true;
+	} catch (error) {
+		console.log(`${error instanceof Error ? error.message : String(error)}`);
+		console.log("Building Codeify CLI from source instead.");
+		console.log("");
+		stepNumber = 0;
+		totalSteps = 4;
+	}
+}
+if (!releaseInstalled) installFromSource();
