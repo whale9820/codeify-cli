@@ -368,6 +368,7 @@ export class AgentSession {
 	private _retryAbortController: AbortController | undefined = undefined;
 	private _retryAttempt = 0;
 	private _sessionOutputTokenCap: number | undefined;
+	private readonly _outputTokenOverrides = new Map<string, { value: number; original: number }>();
 	private _textToolRecoveryAttempts = 0;
 	private _textToolRecoveryCandidates = new Set<string>();
 
@@ -904,15 +905,29 @@ export class AgentSession {
 		return this._applySessionOutputTokenCap(this._modelRuntime.getModel(current.provider, current.id) ?? current);
 	}
 
+	setMaxOutputTokens(value: number | undefined): void {
+		if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
+			throw new RangeError("Max output tokens must be a positive integer.");
+		}
+		const model = this.agent.state.model;
+		const key = `${model.provider}/${model.id}`;
+		const original =
+			this._modelRuntime.getModel(model.provider, model.id)?.maxTokens ??
+			this._outputTokenOverrides.get(key)?.original ??
+			model.maxTokens;
+		if (value === undefined) {
+			this._outputTokenOverrides.delete(key);
+		} else {
+			this._outputTokenOverrides.set(key, { value, original });
+		}
+		this.agent.state.model = this._applySessionOutputTokenCap({ ...model, maxTokens: original });
+	}
+
 	private _applySessionOutputTokenCap<T extends Model<any>>(model: T): T {
-		if (this._sessionOutputTokenCap === undefined) return model;
-		return {
-			...model,
-			maxTokens: Math.min(
-				model.maxTokens > 0 ? model.maxTokens : this._sessionOutputTokenCap,
-				this._sessionOutputTokenCap,
-			),
-		};
+		let maxTokens = this._outputTokenOverrides.get(`${model.provider}/${model.id}`)?.value ?? model.maxTokens;
+		const cap = this._sessionOutputTokenCap;
+		if (cap !== undefined && (maxTokens <= 0 || maxTokens > cap)) maxTokens = cap;
+		return maxTokens === model.maxTokens ? model : { ...model, maxTokens };
 	}
 
 	private _applyOutputTokenLimit(message: AssistantMessage): boolean {

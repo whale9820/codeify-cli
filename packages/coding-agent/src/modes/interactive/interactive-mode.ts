@@ -1940,6 +1940,11 @@ export class InteractiveMode {
 				await this.handleModelCommand(searchTerm);
 				return;
 			}
+			if (text === "/mot" || text.startsWith("/mot ")) {
+				this.editor.setText("");
+				this.handleMaxOutputTokensCommand(text.slice(4).trim());
+				return;
+			}
 			if (
 				text === "/thinking" ||
 				text.startsWith("/thinking ") ||
@@ -3202,6 +3207,27 @@ export class InteractiveMode {
 		this.footer.invalidate();
 		this.updateEditorBorderColor();
 		this.showStatus(`Thinking level: ${this.session.thinkingLevel}`);
+	}
+
+	private handleMaxOutputTokensCommand(argument: string): void {
+		const model = this.session.model;
+		if (!model || isUnknownModel(model)) {
+			this.showError("Select a model with /model first.");
+			return;
+		}
+		if (argument) {
+			if (argument !== "reset" && !/^\d+$/u.test(argument)) {
+				this.showError("Usage: /mot <positive integer|reset>");
+				return;
+			}
+			try {
+				this.session.setMaxOutputTokens(argument === "reset" ? undefined : Number(argument));
+			} catch (error) {
+				this.showError(error instanceof Error ? error.message : String(error));
+				return;
+			}
+		}
+		this.showStatus(`Max output tokens for ${model.id}: ${this.session.state.model.maxTokens}`);
 	}
 
 	private handleThinkingCommand(text: string): void {

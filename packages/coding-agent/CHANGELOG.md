@@ -6,6 +6,7 @@
 
 - Add full package management commands (`codeify install`, `remove`/`uninstall`, `list`, `update <source>|--extensions|--all|--models`, and `config` TUI) supporting `git:`, `npm:`, URL, and local packages with both `"codeify"` and `"pi"` `package.json` manifests.
 - Add the extension runtime and loader (`-e`/`--extension`, `-ne`/`--no-extensions`) with lifecycle hooks (`before_agent_start` including `systemPromptOptions.sections`, `input`, `context`, `tool_call`, `tool_result`, `session_*`, `agent_*`, `turn_*`, `message_*`), custom slash commands with argument completion, custom tools, and footer extension status indicators.
+- Add `/mot` to show, override, or reset the current model's max output tokens for the active session. The override survives `/revert`.
 
 ### Changed
 

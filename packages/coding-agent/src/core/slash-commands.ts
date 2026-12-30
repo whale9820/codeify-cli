@@ -19,6 +19,11 @@ export interface BuiltinSlashCommand {
 export const BUILTIN_SLASH_COMMANDS: ReadonlyArray<BuiltinSlashCommand> = [
 	{ name: "settings", description: "Open settings menu" },
 	{ name: "model", description: "Select model (opens selector UI)", argumentHint: "<model-slug>" },
+	{
+		name: "mot",
+		description: "Show or set max output tokens for this model and session",
+		argumentHint: "[tokens|reset]",
+	},
 	{ name: "thinking", description: "Set reasoning effort", argumentHint: "<level>" },
 	{ name: "effort", description: "Set reasoning effort", argumentHint: "<level>" },
 	{ name: "smart", description: "Enable or disable agentic smart model delegation", argumentHint: "<on|off>" },

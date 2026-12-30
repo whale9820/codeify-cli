@@ -3,6 +3,7 @@ import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentSessionRuntime } from "../../src/core/agent-session-runtime.ts";
 import * as outputGuard from "../../src/core/output-guard.ts";
+import { InteractiveMode } from "../../src/modes/interactive/interactive-mode.ts";
 import { runPrintMode } from "../../src/modes/print-mode.ts";
 import { createHarness, getAssistantTexts, getMessageText, getUserTexts, type Harness } from "./harness.ts";
 
@@ -91,6 +92,63 @@ describe("output token limit continuation", () => {
 		expect(getUserTexts(harness)).toEqual(["Write a long answer"]);
 	});
 
+	it("keeps /mot on the next request after /revert and resets to the original model limit", async () => {
+		const { session } = harness;
+		const original = harness.getModel().maxTokens;
+		const mode = Object.create(InteractiveMode.prototype) as { setupEditorSubmitHandler(): void };
+		const editor = { setText: vi.fn(), onSubmit: vi.fn() };
+		const showError = vi.fn();
+		const showStatus = vi.fn();
+		Object.assign(mode, {
+			runtimeHost: { session },
+			defaultEditor: editor,
+			editor,
+			showError,
+			showStatus,
+			chatContainer: { clear: vi.fn() },
+			renderInitialMessages: vi.fn(),
+		});
+		mode.setupEditorSubmitHandler();
+		const limits: number[] = [];
+		harness.setResponses([
+			fauxAssistantMessage("First answer"),
+			(_context, options, _state, model) => {
+				limits.push(options?.maxTokens ?? model.maxTokens);
+				return fauxAssistantMessage("Replacement answer");
+			},
+		]);
+
+		await session.prompt("First prompt");
+		await editor.onSubmit("/mot 512");
+		expect(session.model?.maxTokens).toBe(512);
+		await editor.onSubmit(`/mot ${original + 1}`);
+		for (const invalid of ["0", "-1", "1.5", "1e3", "12 extra", "9007199254740992"]) {
+			await editor.onSubmit(`/mot ${invalid}`);
+		}
+		expect(showError).toHaveBeenCalledTimes(6);
+		await editor.onSubmit("/revert");
+		expect(editor.setText).toHaveBeenLastCalledWith("First prompt");
+		await editor.onSubmit("/mot");
+		expect(showStatus).toHaveBeenLastCalledWith(expect.stringContaining(String(original + 1)));
+		await session.prompt("Replacement prompt");
+		expect(limits).toEqual([original + 1]);
+		expect(harness.getModel().maxTokens).toBe(original);
+		await editor.onSubmit("/mot reset");
+		expect(session.state.model.maxTokens).toBe(original);
+		expect(session.model?.maxTokens).toBe(original);
+	});
+
+	it("applies the override only when its model is active", async () => {
+		harness.cleanup();
+		harness = await createHarness({ models: [{ id: "first" }, { id: "second", maxTokens: 8192 }] });
+		const { session } = harness;
+		session.setMaxOutputTokens(2048);
+		await session.setModel(harness.getModel("second")!);
+		expect(session.state.model.maxTokens).toBe(8192);
+		await session.cycleModel();
+		expect(session.state.model.maxTokens).toBe(2048);
+	});
+
 	it("retries output token limit errors and keeps the discovered cap for the session", async () => {
 		harness.cleanup();
 		harness = await createHarness({
@@ -126,6 +184,13 @@ describe("output token limit continuation", () => {
 		await harness.session.prompt("Second request");
 
 		expect(harness.faux.state.callCount).toBe(3);
+		expect(harness.session.state.model.maxTokens).toBe(131_072);
+		harness.session.setMaxOutputTokens(200_000);
+		await harness.session.revertLastTurn();
+		expect(harness.session.model?.maxTokens).toBe(131_072);
+		harness.session.setMaxOutputTokens(4096);
+		expect(harness.session.state.model.maxTokens).toBe(4096);
+		harness.session.setMaxOutputTokens(undefined);
 		expect(harness.session.state.model.maxTokens).toBe(131_072);
 	});
 

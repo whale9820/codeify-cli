@@ -19,6 +19,7 @@ Codeify runs in the current working directory. The header shows session state an
 | --- | --- |
 | `/login`, `/logout` | Manage Codeify OAuth or API-key credentials |
 | `/model` | Switch the active model |
+| `/mot [tokens]` | Show the current model's max output tokens, set a positive integer, or use `/mot reset` to restore the default |
 | `/thinking [level]` | Select or set reasoning effort |
 | `/effort [level]` | Alias for `/thinking` |
 | `/scoped-models` | Configure models available to Ctrl+P cycling |
@@ -40,6 +41,8 @@ Codeify runs in the current working directory. The header shows session state an
 | `/reload` | Reload keybindings, skills, prompts, themes, and context files |
 | `/hotkeys` | Show keyboard shortcuts |
 | `/quit` | Leave Codeify |
+
+For example, `/mot 8192` requests up to 8192 output tokens per response. The override survives `/revert` and switching away from the model and back. It lasts only for the active session. Provider limits and available context still apply.
 
 ## Sessions
 
